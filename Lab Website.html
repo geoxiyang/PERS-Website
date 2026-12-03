@@ -366,6 +366,50 @@ section.block + section.block { border-top: 1px solid var(--line); }
 }
 .card.hover:hover { border-color: var(--ink-3); }
 
+/* Teaching — interactive lab cards (EVSC 4010/7010) */
+.labs-head {
+  display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: end;
+  margin-bottom: 2.2rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--line);
+}
+.labs-meta { font-size: 12px; color: var(--ink-3); text-align: right; line-height: 1.8; }
+.labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--gap); }
+.lab-card {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.lab-card:hover {
+  transform: translateY(-3px); border-color: var(--line-2);
+  box-shadow: 0 14px 30px -18px oklch(0.2 0.03 150 / 0.45);
+}
+.lab-thumb { aspect-ratio: 16 / 10; overflow: hidden; background: #0d1510; position: relative; }
+.lab-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.5s; }
+.lab-card:hover .lab-thumb img { transform: scale(1.04); }
+.lab-week {
+  position: absolute; top: 0.7rem; left: 0.7rem; background: oklch(0.99 0 0 / 0.92);
+  font-size: 11px; font-weight: 500; padding: 0.25rem 0.55rem; border-radius: 4px; color: oklch(0.28 0.060 150);
+}
+.lab-body { padding: 1.1rem 1.2rem 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+.lab-body h3 { font-family: var(--serif); font-weight: 450; font-size: 1.3rem; line-height: 1.2; margin: 0; }
+.lab-body p { color: var(--ink-2); font-size: 14.5px; margin: 0; flex: 1; }
+.lab-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; }
+.lab-open { font-size: 12px; color: var(--forest); font-weight: 500; }
+.lab-tag {
+  font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.2rem 0.5rem; border-radius: 3px; --t: var(--ink-3);
+  background: color-mix(in oklch, var(--t) 16%, transparent);
+  color: color-mix(in oklch, var(--t) 75%, var(--ink));
+}
+.lab-tag.phys { --t: oklch(0.50 0.09 150); }
+.lab-tag.vis  { --t: oklch(0.62 0.12 85); }
+.lab-tag.nir  { --t: oklch(0.55 0.13 25); }
+.lab-tag.tir  { --t: oklch(0.60 0.15 45); }
+.lab-tag.mw   { --t: oklch(0.55 0.10 250); }
+@media (max-width: 700px) {
+  .labs-head { grid-template-columns: 1fr; }
+  .labs-meta { text-align: left; }
+}
+
 /* Animations */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(8px); }

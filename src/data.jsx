@@ -19,6 +19,7 @@ const NAV = [
   { id: "news", label: "News" },
   { id: "gallery", label: "Gallery" },
   { id: "data", label: "Data & Code" },
+  { id: "teaching", label: "Teaching" },
   { id: "join", label: "Join Us" },
 ];
 
@@ -586,6 +587,36 @@ const COURSES = [
   },
 ];
 
+// Introduction to Remote Sensing (EVSC 4010/7010) — interactive labs.
+// Files live in teaching/evsc4010/<file>.html with thumbnails in teaching/evsc4010/thumbs/<file>.jpg.
+// tone: phys | vis | nir | tir | mw (colours the topic tag by part of the EM spectrum)
+const INTRO_RS_LABS = [
+  { week: 2, file: "week02-planck-blackbody", tag: "Physics", tone: "phys",
+    title: "Blackbody Radiation & Planck's Law",
+    desc: "Drag temperature and wavelength to see why the Sun and Earth emit where they do — Wien, Stefan–Boltzmann and Planck on one plot." },
+  { week: 3, file: "week03-satellite-orbits", tag: "Platforms", tone: "phys",
+    title: "Satellite Orbits — LEO · MEO · GEO · L1",
+    desc: "Set altitude and inclination, watch the ground track, and see why sensors trade revisit for resolution." },
+  { week: 4, file: "week04-radiative-transfer", tag: "Atmosphere", tone: "vis",
+    title: "Radiative Transfer",
+    desc: "Follow a photon from the Sun through the atmosphere to the sensor, and correct for what the air adds and removes." },
+  { week: 5, file: "week05-leaf", tag: "Vegetation", tone: "nir",
+    title: "Inside the Leaf",
+    desc: "A live PROSPECT-D leaf: change pigments, water and structure and watch the reflectance spectrum respond." },
+  { week: 6, file: "week06-spectral-mixture", tag: "Landsat · SMA", tone: "nir",
+    title: "Mixed Pixels & Spectral Mixture Analysis",
+    desc: "Real Landsat 8 scenes — find the endmembers at the corners of the scatter and unmix 30 m pixels." },
+  { week: 9, file: "week09-thermal", tag: "Thermal", tone: "tir",
+    title: "From Radiance to Land Surface Temperature",
+    desc: "A radiometer bench: emissivity, sky radiance and the split from brightness temperature to true LST." },
+  { week: 9, file: "week09-fire", tag: "Fire", tone: "tir",
+    title: "Seeing Fire from Orbit",
+    desc: "See through smoke, find the fire front, and map burn severity with SWIR and thermal bands." },
+  { week: 10, file: "week10-radar", tag: "SAR", tone: "mw",
+    title: "Reading a Radar Image",
+    desc: "Side-looking geometry, resolution, and backscatter — learn to read a SAR scene of the Great Dismal Swamp." },
+];
+
 Object.assign(window, {
-  LAB, NAV, RESEARCH_THEMES, PEOPLE, NEWS, PUBLICATIONS, RESOURCES, COURSES,
+  LAB, NAV, RESEARCH_THEMES, PEOPLE, NEWS, PUBLICATIONS, RESOURCES, COURSES, INTRO_RS_LABS,
 });

@@ -148,6 +148,44 @@ function TeachingPage() {
           ))}
         </div>
       </section>
+      <section className="block" id="evsc4010">
+        <div className="wrap">
+          <div className="labs-head">
+            <div>
+              <div className="eyebrow">Course · Interactive labs</div>
+              <h2 className="section" style={{ marginTop: "0.6rem" }}>Introduction to Remote Sensing</h2>
+              <p style={{ color: "var(--ink-2)", maxWidth: "62ch", margin: 0, lineHeight: 1.6 }}>
+                Hands-on, in-browser labs that accompany the lectures — from Planck's law to radar backscatter.
+                Each opens as a standalone interactive page; no software to install.
+              </p>
+            </div>
+            <div className="labs-meta mono">
+              EVSC 4010 / 7010<br />University of Virginia<br />{INTRO_RS_LABS.length} interactive labs
+            </div>
+          </div>
+          <div className="labs-grid">
+            {INTRO_RS_LABS.map((l) => {
+              const href = `teaching/evsc4010/${l.file}.html`;
+              return (
+                <a key={l.file} className="lab-card" href={href} target="_blank" rel="noopener">
+                  <div className="lab-thumb">
+                    <img src={`teaching/evsc4010/thumbs/${l.file}.jpg`} alt={`Screenshot of the ${l.title} lab`} loading="lazy" />
+                    <span className="lab-week mono">Week {String(l.week).padStart(2, "0")}</span>
+                  </div>
+                  <div className="lab-body">
+                    <h3>{l.title}</h3>
+                    <p>{l.desc}</p>
+                    <div className="lab-foot">
+                      <span className={`lab-tag mono ${l.tone}`}>{l.tag}</span>
+                      <span className="lab-open mono">Open lab →</span>
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

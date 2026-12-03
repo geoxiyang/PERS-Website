@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 2 · Blackbody Radiation &amp; Planck's Law — EVSC 4010/7010</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14; --surface:#12171f; --surface-2:#0f141b;
+    --border:#1e2630; --border-bright:#2b3644;
+    --text:#e6ebf0; --text-dim:#8b97a5; --text-faint:#5a6572;
+    --accent:#5eead4; --accent-dim:rgba(94,234,212,.12);
+    --warm:#f5a15a;
+    --font-display:'Space Grotesk',system-ui,sans-serif;
+    --font-body:'Inter',system-ui,sans-serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg); color:var(--text); font-family:var(--font-body); line-height:1.55; -webkit-font-smoothing:antialiased; min-height:100vh}
+  .wrap{max-width:1240px;margin:0 auto;padding:32px 24px 72px}
+
+  header.page{margin-bottom:26px}
+  .eyebrow{font-family:var(--font-mono); font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  h1{font-family:var(--font-display); font-weight:700; font-size:clamp(28px,4vw,44px); line-height:1.08; letter-spacing:-.02em}
+  .qow{margin-top:14px; font-size:clamp(15px,2vw,18px); color:var(--text-dim); max-width:60ch; font-style:italic}
+  .qow b{color:var(--text); font-style:normal; font-weight:500}
+
+  .lab{display:grid; grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr); gap:22px; margin-top:28px}
+  @media(max-width:900px){ .lab{grid-template-columns:1fr} }
+  .panel{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px}
+
+  .plot-panel{position:relative; overflow:hidden; padding:16px 16px 12px}
+  .glow{position:absolute; inset:0; z-index:0; pointer-events:none; background:radial-gradient(120% 90% at 30% 20%, var(--glow-col,rgba(94,234,212,.10)), transparent 62%); transition:background .18s ease}
+  .plot-head{position:relative; z-index:1; display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:8px; flex-wrap:wrap}
+  .plot-title{font-family:var(--font-mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-faint)}
+  .plot-toggles{display:flex; gap:6px; flex-wrap:wrap}
+  .tog{font-family:var(--font-mono); font-size:11px; letter-spacing:.04em; background:transparent; color:var(--text-dim); border:1px solid var(--border-bright); border-radius:100px; padding:4px 11px; cursor:pointer; transition:all .15s}
+  .tog:hover{border-color:var(--accent); color:var(--text)}
+  .tog[aria-pressed="true"]{background:var(--accent-dim); border-color:var(--accent); color:var(--accent)}
+  .tog:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  canvas{display:block; width:100%; height:auto; position:relative; z-index:1; border-radius:6px}
+  .plot-foot{position:relative; z-index:1; font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); text-align:center; margin-top:6px; letter-spacing:.03em}
+
+  .ctrl-block{margin-bottom:22px}
+  .ctrl-block:last-child{margin-bottom:0}
+  .ctrl-label{font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); margin-bottom:10px; display:flex; justify-content:space-between; align-items:baseline}
+  .temp-read{display:flex; align-items:baseline; gap:8px; margin-bottom:2px}
+  .temp-val{font-family:var(--font-display); font-weight:700; font-size:40px; line-height:1; letter-spacing:-.02em}
+  .temp-unit{font-family:var(--font-mono); font-size:16px; color:var(--text-dim)}
+  .temp-obj{font-family:var(--font-mono); font-size:12px; color:var(--accent); min-height:16px; margin-bottom:14px}
+
+  input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:6px; background:linear-gradient(90deg,#3a2a4a 0%,#7a2e6e 18%,#c0392b 40%,#e8862f 55%,#f2d23a 68%,#eef3f8 82%,#bcd0ff 100%); border-radius:100px; outline:none; cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background:#fff; border:3px solid var(--bg); box-shadow:0 0 0 1px var(--accent),0 2px 6px rgba(0,0,0,.5); cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:18px; height:18px; border-radius:50%; background:#fff; border:3px solid var(--bg); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px var(--accent-dim)}
+  .range-ends{display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--text-faint); margin-top:6px}
+
+  .chips{display:flex; flex-wrap:wrap; gap:7px}
+  .chip{font-family:var(--font-mono); font-size:11.5px; background:var(--surface-2); color:var(--text-dim); border:1px solid var(--border-bright); border-radius:8px; padding:7px 10px; cursor:pointer; transition:all .15s; text-align:left; line-height:1.25}
+  .chip:hover{border-color:var(--accent); color:var(--text)}
+  .chip[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-dim); color:var(--accent)}
+  .chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .chip .k{display:block; color:var(--text-faint); font-size:10px}
+  .chip[aria-pressed="true"] .k{color:var(--accent)}
+
+  .readouts{display:grid; gap:1px; background:var(--border); border:1px solid var(--border); border-radius:10px; overflow:hidden}
+  .ro{background:var(--surface); padding:13px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px}
+  .ro-k{font-family:var(--font-mono); font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--text-faint); max-width:52%}
+  .ro-v{font-family:var(--font-mono); font-size:14px; color:var(--text); text-align:right; font-weight:500}
+  .ro-v small{display:block; font-size:10.5px; color:var(--text-dim); font-weight:400; margin-top:2px}
+  .swatch{display:inline-block; width:20px; height:20px; border-radius:5px; border:1px solid rgba(255,255,255,.18); vertical-align:middle; margin-right:8px}
+  .band-tag{font-size:11px; padding:2px 7px; border-radius:5px; background:var(--accent-dim); color:var(--accent); font-weight:500}
+
+  .explain{margin-top:26px; display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  @media(max-width:760px){ .explain{grid-template-columns:1fr} }
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px 24px}
+  .card h2{font-family:var(--font-display); font-size:19px; font-weight:600; margin-bottom:6px; letter-spacing:-.01em}
+  .card .lede{font-family:var(--font-mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:14px}
+  .card p{font-size:14.5px; color:var(--text-dim); margin-bottom:12px}
+  .card p:last-child{margin-bottom:0}
+  .card p b{color:var(--text); font-weight:600}
+  .laws{display:flex; flex-direction:column; gap:14px}
+  .law{border-left:2px solid var(--border-bright); padding:2px 0 2px 14px}
+  .law .nm{font-family:var(--font-display); font-size:14px; font-weight:600; color:var(--text); margin-bottom:5px}
+  .eq{font-family:var(--font-mono); font-size:14px; color:var(--accent); background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:8px 11px; display:inline-block; margin-bottom:5px}
+  .eq sub{font-size:.75em} .eq sup{font-size:.75em}
+  .law .note{font-size:12.5px; color:var(--text-faint)}
+  .rs-hooks{list-style:none; display:flex; flex-direction:column; gap:13px}
+  .rs-hooks li{display:flex; gap:12px; font-size:14px; color:var(--text-dim)}
+  .rs-hooks .pk{font-family:var(--font-mono); font-size:11px; color:var(--accent); white-space:nowrap; padding-top:2px; min-width:66px}
+  .rs-hooks b{color:var(--text); font-weight:600}
+
+  footer.page{margin-top:40px; padding-top:22px; border-top:1px solid var(--border); font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); line-height:1.7}
+  footer.page a{color:var(--text-dim)}
+  @media(prefers-reduced-motion:reduce){ *{transition:none!important} .glow{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <p class="eyebrow"><span class="dot"></span>EVSC 4010 / 7010 · Intro to Remote Sensing · Week 2</p>
+    <h1>Blackbody Radiation &amp; Planck's Law</h1>
+    <p class="qow"><b>Question of the week:</b> What does Max Planck have to do with satellites? Drag the temperature and watch where an object radiates — then ask why we photograph the Sun in visible light but the Earth in thermal infrared.</p>
+  </header>
+
+  <div class="lab">
+    <section class="panel plot-panel">
+      <div class="glow" id="glow"></div>
+      <div class="plot-head">
+        <span class="plot-title">Spectral radiant exitance</span>
+        <div class="plot-toggles">
+          <button class="tog" id="togY" aria-pressed="true" title="Switch the vertical axis between logarithmic (both Sun and Earth visible) and linear (shows the T⁴ magnitude jump)">Y: log</button>
+          <button class="tog" id="togRef" aria-pressed="false" title="Overlay dim reference curves for the Sun and the Earth">Overlay Sun + Earth</button>
+        </div>
+      </div>
+      <canvas id="plot" width="900" height="560" role="img"
+        aria-label="Planck blackbody radiation curve of spectral radiant exitance versus wavelength for the selected temperature, with labeled spectral regions on the wavelength axis"></canvas>
+      <p class="plot-foot" id="plotFoot">Fixed log axis — every object from Earth to the Sun sits in the same frame · cool objects shown in blue</p>
+    </section>
+
+    <aside class="panel">
+      <div class="ctrl-block">
+        <div class="ctrl-label"><span>Temperature</span></div>
+        <div class="temp-read"><span class="temp-val" id="tVal">5778</span><span class="temp-unit">K</span></div>
+        <div class="temp-obj" id="tObj">≈ surface of the Sun</div>
+        <input type="range" id="temp" min="200" max="6500" step="1" value="5778"
+          aria-label="Blackbody temperature in kelvin" aria-valuemin="200" aria-valuemax="6500" aria-valuenow="5778">
+        <div class="range-ends"><span>200 K</span><span>6500 K</span></div>
+      </div>
+
+      <div class="ctrl-block">
+        <div class="ctrl-label"><span>Jump to an object</span></div>
+        <div class="chips" id="chips">
+          <button class="chip" data-t="288">Earth surface<span class="k">288 K</span></button>
+          <button class="chip" data-t="310">Human body<span class="k">310 K</span></button>
+          <button class="chip" data-t="900">Forest fire<span class="k">900 K</span></button>
+          <button class="chip" data-t="1300">Flowing lava<span class="k">1300 K</span></button>
+          <button class="chip" data-t="2800">Bulb filament<span class="k">2800 K</span></button>
+          <button class="chip" data-t="5778">The Sun<span class="k">5778 K</span></button>
+        </div>
+      </div>
+
+      <div class="ctrl-block">
+        <div class="ctrl-label"><span>Readouts</span></div>
+        <div class="readouts">
+          <div class="ro">
+            <span class="ro-k">Peak wavelength <small style="text-transform:none;letter-spacing:0">Wien's law</small></span>
+            <span class="ro-v" id="roWien">0.50 µm</span>
+          </div>
+          <div class="ro">
+            <span class="ro-k">Peak falls in</span>
+            <span class="ro-v"><span class="band-tag" id="roBand">Visible</span></span>
+          </div>
+          <div class="ro">
+            <span class="ro-k">Total energy radiated <small style="text-transform:none;letter-spacing:0">Stefan–Boltzmann · σT⁴</small></span>
+            <span class="ro-v" id="roSB">6.3×10⁷ W/m²</span>
+          </div>
+          <div class="ro">
+            <span class="ro-k">Fraction in visible light <small style="text-transform:none;letter-spacing:0">0.38–0.75 µm</small></span>
+            <span class="ro-v" id="roVis">37%</span>
+          </div>
+          <div class="ro">
+            <span class="ro-k">Fraction in thermal IR <small style="text-transform:none;letter-spacing:0">8–14 µm</small></span>
+            <span class="ro-v" id="roTir">0%</span>
+          </div>
+          <div class="ro">
+            <span class="ro-k"><span class="swatch" id="roSwatch"></span>Perceived glow</span>
+            <span class="ro-v" id="roColor">warm white</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="explain">
+    <section class="card">
+      <p class="lede">The three laws on the plot</p>
+      <div class="laws">
+        <div class="law">
+          <div class="nm">Planck's law — the whole curve</div>
+          <div class="eq">M<sub>λ</sub> = (2πhc²/λ⁵) · 1 / (e<sup>hc/λk<sub>B</sub>T</sup> − 1)</div>
+          <div class="note">Every object above absolute zero emits across a continuous spectrum. Its exact shape depends on one thing only: temperature.</div>
+        </div>
+        <div class="law">
+          <div class="nm">Wien's law — where the peak sits</div>
+          <div class="eq">λ<sub>max</sub> = 2898 / T &nbsp;<span style="color:var(--text-faint)">[µm, T in K]</span></div>
+          <div class="note">Hotter → bluer/shorter peak; cooler → redder, then invisible infrared. This is the marker sliding along the curve.</div>
+        </div>
+        <div class="law">
+          <div class="nm">Stefan–Boltzmann — total output</div>
+          <div class="eq">M = σT⁴ &nbsp;<span style="color:var(--text-faint)">[W/m²]</span></div>
+          <div class="note">The area under the curve. Doubling temperature multiplies total radiated energy by sixteen — the reason the Sun's curve dwarfs the Earth's.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="lede">Why this is the foundation of remote sensing</p>
+      <p>Planck's curve decides <b>which wavelengths carry a usable signal</b> — and therefore what a sensor is built to measure. Two regimes dominate Earth observation:</p>
+      <ul class="rs-hooks">
+        <li><span class="pk">~0.5 µm</span><span>The <b>Sun peaks in visible light</b>. Sunlight reflects off the surface, so optical instruments — Landsat OLI, Sentinel-2, your eye — read <b>reflected</b> radiation in the visible, NIR, and SWIR.</span></li>
+        <li><span class="pk">~10 µm</span><span>The <b>Earth peaks in thermal infrared</b>. At ~288 K the surface glows invisibly at 8–14 µm, so thermal sensors — Landsat TIRS, ECOSTRESS, ASTER — read <b>emitted</b> radiation to map surface temperature.</span></li>
+        <li><span class="pk">~3–4 µm</span><span>A <b>forest fire near 900 K peaks in the mid-IR</b>. That is why MODIS and VIIRS flag active fires using 3.9 µm channels — the fire front outshines everything else right there.</span></li>
+      </ul>
+      <p style="margin-top:14px">Set the slider to <b>288 K</b> (Earth) and the peak slides deep into the thermal-IR region — that gap between where the Sun peaks and where the Earth peaks is exactly why we launched thermal satellites instead of just pointing cameras.</p>
+    </section>
+  </div>
+
+  <footer class="page">
+    Self-contained teaching module · physics computed live in-browser (exact Planck / Wien / Stefan–Boltzmann; CODATA constants).<br>
+    Microwave region lies far off-scale (wavelengths of millimetres to centimetres). Perceived-glow swatch approximates the Planckian locus for illustration. No data leaves this page — safe to host on GitHub Pages.
+  </footer>
+</div>
+
+<script>
+"use strict";
+(function(){
+  // ---------- constants (CODATA, SI) ----------
+  const h=6.62607015e-34, c=2.99792458e8, kB=1.380649e-23;
+  const sigma=5.670374419e-8, bWien=2.897771955e-3;
+
+  function Mlam(lam_m, T){
+    const a = 2*Math.PI*h*c*c / Math.pow(lam_m,5);
+    const x = h*c/(lam_m*kB*T);
+    if (x>700) return a*Math.exp(-x);
+    return a/(Math.expm1(x));
+  }
+  function bandPower(lo_um, hi_um, T, N){
+    N=N||400; const lo=lo_um*1e-6, hi=hi_um*1e-6, dl=(hi-lo)/N; let s=0;
+    for(let i=0;i<N;i++){ const l=lo+(i+0.5)*dl; s+=Mlam(l,T)*dl; }
+    return s;
+  }
+
+  // ---------- perceived blackbody color (Tanner Helland approximation) ----------
+  function bbColor(T){
+    let t=T/100, r,g,b;
+    if(t<=66){ r=255; } else { r=329.698727*Math.pow(t-60,-0.1332047592); }
+    if(t<=66){ g=99.4708025861*Math.log(t)-161.1195681661; }
+    else { g=288.1221695283*Math.pow(t-60,-0.0755148492); }
+    if(t>=66){ b=255; } else if(t<=19){ b=0; }
+    else { b=138.5177312231*Math.log(t-10)-305.0447927307; }
+    const cl=v=>Math.max(0,Math.min(255,Math.round(v)));
+    let fade=1; if(T<1000) fade=Math.max(0,(T-500)/500);
+    return {r:cl(r*fade), g:cl(g*fade), b:cl(b*fade)};
+  }
+  // legible LINE color: use perceived color when bright enough, else fade toward cool blue
+  function mix(a,b,t){return {r:a.r+(b.r-a.r)*t, g:a.g+(b.g-a.g)*t, b:a.b+(b.b-a.b)*t};}
+  function curveColor(T){
+    const col=bbColor(T);
+    const lum=0.2126*col.r+0.7152*col.g+0.0722*col.b;
+    const w=Math.max(0,Math.min(1,lum/90));
+    const cool={r:120,g:190,b:235};
+    const m=mix(cool,col,w);
+    return {r:Math.round(m.r),g:Math.round(m.g),b:Math.round(m.b)};
+  }
+  function colorName(T){
+    if(T<800) return "no visible glow";
+    if(T<1200) return "dull red";
+    if(T<2000) return "red-orange";
+    if(T<3200) return "warm orange";
+    if(T<4500) return "amber white";
+    if(T<5500) return "warm white";
+    if(T<6200) return "near white";
+    return "cool bluish white";
+  }
+  function bandOf(um){
+    if(um<0.4) return "Ultraviolet";
+    if(um<0.75) return "Visible";
+    if(um<1.4) return "Near-IR (NIR)";
+    if(um<3) return "Shortwave IR (SWIR)";
+    if(um<8) return "Midwave IR (MWIR)";
+    if(um<15) return "Thermal IR (TIR)";
+    return "Far-IR";
+  }
+  function objName(T){
+    if(T<230) return "colder than most of Earth";
+    if(T<300) return "≈ Earth's surface";
+    if(T<330) return "≈ warm-blooded animal";
+    if(T<600) return "≈ a hot oven / engine";
+    if(T<820) return "≈ smouldering embers";
+    if(T<1150) return "≈ a forest fire";
+    if(T<1600) return "≈ flowing lava";
+    if(T<2400) return "≈ candle to halogen flame";
+    if(T<3200) return "≈ light-bulb filament";
+    if(T<4500) return "≈ a cool red-dwarf star";
+    if(T<6200) return "≈ surface of the Sun";
+    return "≈ a hotter, bluer star";
+  }
+
+  // ---------- number helpers ----------
+  const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹".split("");
+  function supStr(e){ return String(e).split("").map(ch=>ch==="-"?"⁻":SUP[+ch]).join(""); }
+  function sci(v){
+    if(v===0) return "0";
+    const e=Math.floor(Math.log10(v)); const m=v/Math.pow(10,e);
+    return (m<9.95? m.toFixed(1):"10")+"×10"+supStr(e);
+  }
+  function fmtW(v){ return v<1000 ? v.toFixed(v<10?1:0)+" W/m²" : sci(v)+" W/m²"; }
+  function tickStep(max){
+    const p=Math.pow(10,Math.floor(Math.log10(max))); const m=max/p;
+    let s; if(m<=2)s=0.5; else if(m<=5)s=1; else s=2; return s*p;
+  }
+
+  // ---------- DOM ----------
+  const cv=document.getElementById('plot'), ctx=cv.getContext('2d');
+  const slider=document.getElementById('temp');
+  const tVal=document.getElementById('tVal'), tObj=document.getElementById('tObj');
+  const roWien=document.getElementById('roWien'), roBand=document.getElementById('roBand'),
+        roSB=document.getElementById('roSB'), roVis=document.getElementById('roVis'),
+        roTir=document.getElementById('roTir'), roColor=document.getElementById('roColor'),
+        roSwatch=document.getElementById('roSwatch'), glow=document.getElementById('glow');
+  const togY=document.getElementById('togY'), togRef=document.getElementById('togRef');
+  const chips=[...document.querySelectorAll('.chip')];
+
+  let T=5778, logY=true, showRef=false;
+  const LAM_MIN=0.1, LAM_MAX=20;
+  const REF=[{T:5778,label:"Sun"},{T:288,label:"Earth"}];
+
+  function resize(){
+    const cssW=cv.clientWidth; const cssH=Math.round(cssW*0.64);
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=cssW*dpr; cv.height=cssH*dpr; cv.style.height=cssH+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+
+  function visColor(um){
+    let R=0,G=0,B=0; const w=um*1000;
+    if(w>=380&&w<440){R=-(w-440)/60;G=0;B=1;}
+    else if(w<490){R=0;G=(w-440)/50;B=1;}
+    else if(w<510){R=0;G=1;B=-(w-510)/20;}
+    else if(w<580){R=(w-510)/70;G=1;B=0;}
+    else if(w<645){R=1;G=-(w-645)/65;B=0;}
+    else if(w<=750){R=1;G=0;B=0;}
+    return `${(R*255)|0},${(G*255)|0},${(B*255)|0}`;
+  }
+
+  function draw(){
+    const W=cv.clientWidth, H=Math.round(W*0.64);
+    ctx.clearRect(0,0,W,H);
+    const padL=64, padR=16, padT=16, padB=76;
+    const plotW=W-padL-padR, plotH=H-padT-padB;
+    const bottom=padT+plotH;
+    const X=um=>padL+(um-LAM_MIN)/(LAM_MAX-LAM_MIN)*plotW;
+
+    // ----- curves & Y scale -----
+    const NS=340;
+    const xs=new Array(NS), lams=new Array(NS);
+    for(let i=0;i<NS;i++){ const f=i/(NS-1); const um=LAM_MIN+f*(LAM_MAX-LAM_MIN); lams[i]=um; xs[i]=padL+f*plotW; }
+    const sample=Tk=>{ const y=new Array(NS); let pk=0; for(let i=0;i<NS;i++){ const v=Mlam(lams[i]*1e-6,Tk)*1e-6; y[i]=v; if(v>pk)pk=v; } return {y,pk}; };
+    const active=sample(T);
+    const refs=[];
+    if(showRef){ REF.forEach(r=>{ if(Math.abs(r.T-T)>1) refs.push(Object.assign({label:r.label,T:r.T}, sample(r.T))); }); }
+
+    // FIXED axis — never rescales with the curve. Log spans Earth→Sun in one frame;
+    // linear is fixed to the hottest preset so cool objects sit near the floor.
+    let factor=1, yTitle="Exitance (W m⁻² µm⁻¹)", ymin, ymax;
+    if(logY){ ymin=1e-1; ymax=1e9; }
+    else { ymin=0; ymax=1.6e8; factor=1e7; yTitle="Exitance (×10⁷ W m⁻² µm⁻¹)"; }
+    const Y=v=>{
+      if(logY){ const l0=Math.log10(ymin), l1=Math.log10(ymax); return padT+plotH-(Math.log10(Math.max(v,ymin))-l0)/(l1-l0)*plotH; }
+      return padT+plotH-(v-ymin)/(ymax-ymin)*plotH;
+    };
+
+    // ----- region shading + dividers -----
+    const regions=[["UV",0.1,0.4],["VIS",0.4,0.75],["NIR",0.75,1.4],["SWIR",1.4,3],["MWIR",3,8],["TIR",8,20]];
+    regions.forEach(([nm,a,b],i)=>{
+      const x0=X(a), x1=X(Math.min(b,LAM_MAX));
+      ctx.fillStyle = (i%2)? "rgba(255,255,255,.018)":"rgba(255,255,255,.045)";
+      ctx.fillRect(x0,padT,x1-x0,plotH);
+    });
+    // visible band = true spectrum
+    (function(){
+      const x0=X(0.38), x1=X(0.75);
+      const g=ctx.createLinearGradient(x0,0,x1,0);
+      for(let s=0;s<=10;s++){ const um=0.38+s/10*(0.75-0.38); g.addColorStop(s/10, `rgba(${visColor(um)},.30)`); }
+      ctx.fillStyle=g; ctx.fillRect(x0,padT,x1-x0,plotH);
+    })();
+
+    // ----- gridlines: X ticks -----
+    ctx.font="10px 'IBM Plex Mono',monospace"; ctx.textAlign="center";
+    [0.1,0.5,1,2,3,5,8,10,15,20].forEach(um=>{
+      const x=X(um);
+      ctx.strokeStyle="rgba(255,255,255,.05)"; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,bottom); ctx.stroke();
+    });
+
+    // ----- gridlines + Y ticks -----
+    ctx.textAlign="right"; ctx.font="10px 'IBM Plex Mono',monospace";
+    if(logY){
+      const l0=Math.floor(Math.log10(ymin)), l1=Math.ceil(Math.log10(ymax));
+      for(let e=l0;e<=l1;e++){ const v=Math.pow(10,e); if(v<ymin*0.999||v>ymax*1.001)continue;
+        const y=Y(v); ctx.strokeStyle="rgba(255,255,255,.05)"; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+plotW,y); ctx.stroke();
+        ctx.fillStyle="#5a6572"; ctx.fillText("10"+supStr(e), padL-9, y+3);
+      }
+    } else {
+      const step=tickStep(ymax);
+      for(let v=0; v<=ymax+1e-9; v+=step){
+        const y=Y(v); ctx.strokeStyle="rgba(255,255,255,.05)"; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+plotW,y); ctx.stroke();
+        const mant=v/factor;
+        let lbl = (Math.abs(mant-Math.round(mant))<0.05)? String(Math.round(mant)) : mant.toFixed(1);
+        ctx.fillStyle="#5a6572"; ctx.fillText(lbl, padL-9, y+3);
+      }
+    }
+    // Y axis title (clear of the now-narrow tick labels)
+    ctx.save(); ctx.translate(15,padT+plotH/2); ctx.rotate(-Math.PI/2);
+    ctx.textAlign="center"; ctx.fillStyle="#8b97a5"; ctx.font="11px 'IBM Plex Mono',monospace";
+    ctx.fillText(yTitle,0,0); ctx.restore();
+
+    // ----- reference curves (dim, dashed) -----
+    refs.forEach(r=>{
+      ctx.strokeStyle="rgba(139,151,165,.5)"; ctx.lineWidth=1.4; ctx.setLineDash([4,4]);
+      ctx.beginPath();
+      for(let i=0;i<NS;i++){ const y=Y(r.y[i]); i?ctx.lineTo(xs[i],y):ctx.moveTo(xs[i],y); }
+      ctx.stroke(); ctx.setLineDash([]);
+      let pi=0; for(let i=1;i<NS;i++) if(r.y[i]>r.y[pi]) pi=i;
+      const off = r.pk>ymax;
+      ctx.fillStyle="rgba(160,172,186,.9)"; ctx.font="10px 'IBM Plex Mono',monospace"; ctx.textAlign="left";
+      const lx=Math.min(xs[pi]+6, padL+plotW-52);
+      ctx.fillText(r.label+(off?" ↑":""), lx, off? padT+11 : Math.max(Y(r.y[pi])+3, padT+11));
+    });
+
+    // ----- active curve (bold, legible color) -----
+    const lc=curveColor(T); const cStr=`rgb(${lc.r},${lc.g},${lc.b})`;
+    const grad=ctx.createLinearGradient(0,padT,0,bottom);
+    grad.addColorStop(0,`rgba(${lc.r},${lc.g},${lc.b},.30)`);
+    grad.addColorStop(1,`rgba(${lc.r},${lc.g},${lc.b},.02)`);
+    ctx.beginPath(); ctx.moveTo(xs[0],Y(active.y[0]));
+    for(let i=1;i<NS;i++) ctx.lineTo(xs[i],Y(active.y[i]));
+    ctx.lineTo(xs[NS-1],bottom); ctx.lineTo(xs[0],bottom); ctx.closePath();
+    ctx.fillStyle=grad; ctx.fill();
+    ctx.shadowColor=cStr; ctx.shadowBlur=14; ctx.strokeStyle=cStr; ctx.lineWidth=2.8;
+    ctx.beginPath();
+    for(let i=0;i<NS;i++){ const y=Y(active.y[i]); i?ctx.lineTo(xs[i],y):ctx.moveTo(xs[i],y); }
+    ctx.stroke(); ctx.shadowBlur=0;
+
+    // ----- Wien peak marker -----
+    const wien=bWien/T*1e6;
+    if(wien>=LAM_MIN && wien<=LAM_MAX){
+      const px=X(wien), pv=Mlam(wien*1e-6,T)*1e-6, py=Y(pv);
+      ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,bottom); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(px,py,4,0,7); ctx.fill();
+      ctx.strokeStyle=cStr; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(px,py,4,0,7); ctx.stroke();
+      ctx.fillStyle="#e6ebf0"; ctx.font="10.5px 'IBM Plex Mono',monospace"; ctx.textAlign="center";
+      const tx=Math.min(Math.max(px,padL+34),padL+plotW-34);
+      ctx.fillText("peak "+(wien<1?wien.toFixed(2):wien.toFixed(1))+" µm", tx, Math.max(py-10,padT+9));
+    } else if(wien>LAM_MAX){
+      ctx.fillStyle="rgba(230,235,240,.7)"; ctx.font="10.5px 'IBM Plex Mono',monospace"; ctx.textAlign="right";
+      ctx.fillText("peak "+wien.toFixed(1)+" µm →", padL+plotW-6, bottom-8);
+    }
+
+    // ================= AXIS FURNITURE BELOW PLOT =================
+    // (1) region strip
+    const stripY=bottom+5, stripH=17;
+    regions.forEach(([nm,a,b],i)=>{
+      const x0=X(a), x1=X(Math.min(b,LAM_MAX));
+      ctx.fillStyle = (i%2)? "rgba(94,234,212,.05)":"rgba(94,234,212,.10)";
+      ctx.fillRect(x0,stripY,x1-x0,stripH);
+      // divider up through plot
+      if(a>LAM_MIN){ ctx.strokeStyle="rgba(255,255,255,.09)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,padT); ctx.lineTo(x0,stripY+stripH); ctx.stroke(); }
+      if(x1-x0>20){ ctx.fillStyle="rgba(230,235,240,.82)"; ctx.font="9.5px 'IBM Plex Mono',monospace"; ctx.textAlign="center"; ctx.fillText(nm,(x0+x1)/2,stripY+12); }
+    });
+    ctx.strokeStyle="rgba(94,234,212,.25)"; ctx.lineWidth=1; ctx.strokeRect(padL,stripY,plotW,stripH);
+
+    // (2) X tick numbers under the strip
+    ctx.fillStyle="#5a6572"; ctx.font="10px 'IBM Plex Mono',monospace"; ctx.textAlign="center";
+    [0.1,0.5,1,2,3,5,8,10,15,20].forEach(um=>{ ctx.fillText(um<1?um.toFixed(1):um, X(um), stripY+stripH+14); });
+
+    // (3) axis title + microwave off-scale marker
+    ctx.fillStyle="#8b97a5"; ctx.font="11px 'IBM Plex Mono',monospace"; ctx.textAlign="center";
+    ctx.fillText("Wavelength  (µm)", padL+plotW/2, stripY+stripH+31);
+    ctx.fillStyle="rgba(139,151,165,.75)"; ctx.font="9.5px 'IBM Plex Mono',monospace"; ctx.textAlign="right";
+    ctx.fillText("Far-IR · Microwave  →  (off-scale)", padL+plotW, stripY+stripH+31);
+  }
+
+  function update(){
+    tVal.textContent=T; tObj.textContent=objName(T);
+    slider.setAttribute('aria-valuenow',T);
+    const wien=bWien/T*1e6;
+    roWien.textContent=(wien<1?wien.toFixed(2):wien.toFixed(1))+" µm";
+    roBand.textContent=bandOf(wien);
+    const sb=sigma*Math.pow(T,4);
+    roSB.textContent=fmtW(sb);
+    const visFrac=bandPower(0.38,0.75,T)/sb;
+    const tirFrac=bandPower(8,14,T)/sb;
+    roVis.textContent=(visFrac*100<0.5?(visFrac*100).toFixed(1):Math.round(visFrac*100))+"%";
+    roTir.textContent=(tirFrac*100<0.5?(tirFrac*100).toFixed(1):Math.round(tirFrac*100))+"%";
+    const col=bbColor(T);
+    roSwatch.style.background=`rgb(${col.r},${col.g},${col.b})`;
+    roColor.textContent=colorName(T);
+    const lc=curveColor(T);
+    glow.style.setProperty('--glow-col',`rgba(${lc.r},${lc.g},${lc.b},.13)`);
+    chips.forEach(ch=>ch.setAttribute('aria-pressed',(+ch.dataset.t===T)?"true":"false"));
+    draw();
+  }
+
+  let raf=null;
+  slider.addEventListener('input',()=>{ T=+slider.value; if(raf)cancelAnimationFrame(raf); raf=requestAnimationFrame(update); });
+  chips.forEach(ch=>ch.addEventListener('click',()=>{ T=+ch.dataset.t; slider.value=T; update(); }));
+  togY.addEventListener('click',()=>{ logY=!logY; togY.setAttribute('aria-pressed',logY); togY.textContent="Y: "+(logY?"log":"linear");
+    document.getElementById('plotFoot').textContent = logY
+      ? "Fixed log axis — every object from Earth to the Sun sits in the same frame · cool objects shown in blue"
+      : "Fixed linear axis (0 to 1.6×10⁸) — watch how steeply output climbs with temperature; cool objects sit near the floor";
+    draw(); });
+  togRef.addEventListener('click',()=>{ showRef=!showRef; togRef.setAttribute('aria-pressed',showRef); draw(); });
+  window.addEventListener('resize',resize);
+
+  resize(); update();
+})();
+</script>
+</body>
+</html>

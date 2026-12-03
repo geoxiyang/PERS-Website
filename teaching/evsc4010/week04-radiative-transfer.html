@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 4 · Radiative Transfer — EVSC 4010/7010</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14; --surface:#12171f; --surface-2:#0f141b;
+    --border:#1e2630; --border-bright:#2b3644;
+    --text:#e6ebf0; --text-dim:#8b97a5; --text-faint:#5a6572;
+    --accent:#5eead4; --accent-dim:rgba(94,234,212,.12);
+    --warm:#f5a15a; --warm-dim:rgba(245,161,90,.14);
+    --violet:#b79cff; --rose:#ff7b8f; --good:#7ee787; --bad:#ff7b8f;
+    --font-display:'Space Grotesk',system-ui,sans-serif;
+    --font-body:'Inter',system-ui,sans-serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg); color:var(--text); font-family:var(--font-body); line-height:1.55; -webkit-font-smoothing:antialiased; min-height:100vh}
+  .wrap{max-width:1240px;margin:0 auto;padding:32px 24px 72px}
+
+  header.page{margin-bottom:22px; display:flex; justify-content:space-between; gap:20px; align-items:flex-start; flex-wrap:wrap}
+  .eyebrow{font-family:var(--font-mono); font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  h1{font-family:var(--font-display); font-weight:700; font-size:clamp(28px,4vw,44px); line-height:1.08; letter-spacing:-.02em}
+  .qow{margin-top:14px; font-size:clamp(15px,2vw,18px); color:var(--text-dim); max-width:60ch; font-style:italic}
+  .qow b{color:var(--text); font-style:normal; font-weight:500}
+
+  .scorebox{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 18px; min-width:230px; margin-top:6px}
+  .scorebox .k{font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint)}
+  .scorebox .big{font-family:var(--font-display); font-weight:700; font-size:34px; line-height:1.05; letter-spacing:-.02em; margin:4px 0 6px}
+  .scorebox .big small{font-size:14px; color:var(--text-dim); font-weight:500; letter-spacing:0}
+  .scorebox .sub{display:flex; gap:10px; font-family:var(--font-mono); font-size:11px; color:var(--text-dim); flex-wrap:wrap}
+  .scorebox .sub span b{color:var(--text); font-weight:500}
+  .scorebox input{margin-top:10px; width:100%; background:var(--surface-2); border:1px solid var(--border-bright); border-radius:8px; color:var(--text); font-family:var(--font-mono); font-size:12px; padding:7px 10px; outline:none}
+  .scorebox input:focus{border-color:var(--accent)}
+
+  nav.levels{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:18px 0 22px}
+  @media(max-width:760px){ nav.levels{grid-template-columns:repeat(2,1fr)} }
+  .lvl{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; text-align:left; cursor:pointer; color:var(--text-dim); transition:all .15s; font-family:var(--font-body)}
+  .lvl:hover{border-color:var(--border-bright); color:var(--text)}
+  .lvl[aria-selected="true"]{border-color:var(--accent); background:var(--accent-dim); color:var(--text)}
+  .lvl .n{font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); display:flex; justify-content:space-between}
+  .lvl[aria-selected="true"] .n{color:var(--accent)}
+  .lvl .t{font-family:var(--font-display); font-weight:600; font-size:15.5px; margin-top:3px}
+  .lvl .pts{font-family:var(--font-mono); font-size:11px}
+  .lvl:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+  section.level{display:none}
+  section.level.active{display:block}
+  .intro{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 22px; margin-bottom:18px; display:grid; grid-template-columns:1fr auto; gap:16px; align-items:center}
+  @media(max-width:760px){ .intro{grid-template-columns:1fr} }
+  .intro h2{font-family:var(--font-display); font-size:22px; font-weight:600; letter-spacing:-.01em; margin-bottom:4px}
+  .intro p{font-size:14.5px; color:var(--text-dim); max-width:72ch}
+  .intro p b{color:var(--text); font-weight:600}
+
+  .lab{display:grid; grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr); gap:20px}
+  @media(max-width:900px){ .lab{grid-template-columns:1fr} }
+  .panel{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px}
+  .plot-title{font-family:var(--font-mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-faint); margin-bottom:8px; display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
+  canvas{display:block; width:100%; height:auto; border-radius:6px}
+  .plot-foot{font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); text-align:center; margin-top:6px; letter-spacing:.03em}
+
+  .ctrl-block{margin-bottom:18px}
+  .ctrl-block:last-child{margin-bottom:0}
+  .ctrl-label{font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); margin-bottom:8px; display:flex; justify-content:space-between; align-items:baseline}
+  .ctrl-label .v{color:var(--text); font-size:12.5px; letter-spacing:0; text-transform:none}
+  input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:6px; background:var(--border-bright); border-radius:100px; outline:none; cursor:pointer}
+  input[type=range].sun{background:linear-gradient(90deg,#bcd0ff,#eef3f8 30%,#f2d23a 65%,#e8862f 88%,#c0392b)}
+  input[type=range].aod{background:linear-gradient(90deg,#3b6fb0,#9aa4ad 50%,#c98a4a)}
+  input[type=range].alpha{background:linear-gradient(90deg,#c9c9c9,#8fb8ff)}
+  input[type=range].alt{background:linear-gradient(90deg,#2b3644,#7fa3c9)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background:#fff; border:3px solid var(--bg); box-shadow:0 0 0 1px var(--accent),0 2px 6px rgba(0,0,0,.5); cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:18px; height:18px; border-radius:50%; background:#fff; border:3px solid var(--bg); box-shadow:0 0 0 1px var(--accent); cursor:pointer}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px var(--accent-dim)}
+  .range-ends{display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--text-faint); margin-top:6px}
+
+  .btn{font-family:var(--font-display); font-weight:600; font-size:14px; background:var(--accent); color:#06201c; border:1px solid var(--accent); border-radius:9px; padding:10px 16px; cursor:pointer; transition:all .15s; letter-spacing:.01em}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.4; cursor:not-allowed; filter:none}
+  .btn.ghost{background:transparent; color:var(--text-dim); border-color:var(--border-bright)}
+  .btn.ghost:hover{color:var(--text); border-color:var(--accent)}
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+
+  .readouts{display:grid; gap:1px; background:var(--border); border:1px solid var(--border); border-radius:10px; overflow:hidden}
+  .ro{background:var(--surface); padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px}
+  .ro-k{font-family:var(--font-mono); font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--text-faint); max-width:56%}
+  .ro-k small{display:block; text-transform:none; letter-spacing:0; font-size:10px; color:var(--text-faint)}
+  .ro-v{font-family:var(--font-mono); font-size:13.5px; color:var(--text); text-align:right; font-weight:500}
+  .ro-v small{display:block; font-size:10.5px; color:var(--text-dim); font-weight:400}
+  .swatch{display:inline-block; width:18px; height:18px; border-radius:5px; border:1px solid rgba(255,255,255,.18); vertical-align:middle; margin-right:8px}
+  .eq{font-family:var(--font-mono); font-size:13px; color:var(--accent); background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:6px 10px; display:inline-block}
+  .eq sub,.eq sup{font-size:.72em}
+
+  /* round / question cards */
+  .round-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:10px; flex-wrap:wrap}
+  .round-head .rn{font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent)}
+  .round-head .rt{font-family:var(--font-display); font-weight:600; font-size:17px}
+  .progress{height:4px; background:var(--border); border-radius:100px; overflow:hidden; margin:8px 0 14px}
+  .progress i{display:block; height:100%; background:var(--accent); width:0; transition:width .3s}
+  .params{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 12px}
+  .param{font-family:var(--font-mono); font-size:11.5px; background:var(--surface-2); border:1px solid var(--border-bright); border-radius:8px; padding:6px 10px; color:var(--text-dim)}
+  .param b{color:var(--text); font-weight:500}
+  .bet{margin:12px 0}
+  .bet .ctrl-label .v{font-family:var(--font-display); font-weight:700; font-size:20px}
+  .qtext{font-family:var(--font-display); font-size:19px; font-weight:600; line-height:1.3; margin:6px 0 14px; letter-spacing:-.01em}
+  .qtext .hl{color:var(--accent)}
+  .opts{display:grid; gap:8px}
+  .opt{font-family:var(--font-body); font-size:14px; text-align:left; background:var(--surface-2); color:var(--text); border:1px solid var(--border-bright); border-radius:10px; padding:11px 14px; cursor:pointer; transition:all .15s; display:flex; gap:12px; align-items:center}
+  .opt .key{font-family:var(--font-mono); font-size:11px; color:var(--text-faint); min-width:16px}
+  .opt:hover{border-color:var(--accent)}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:var(--good); background:rgba(126,231,135,.12)}
+  .opt.wrong{border-color:var(--bad); background:rgba(255,123,143,.10)}
+  .opt:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .numin{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .numin input{background:var(--surface-2); border:1px solid var(--border-bright); border-radius:9px; color:var(--text); font-family:var(--font-mono); font-size:18px; padding:9px 12px; width:150px; outline:none}
+  .numin input:focus{border-color:var(--accent)}
+  .feedback{margin-top:14px; border-left:2px solid var(--border-bright); padding:4px 0 4px 14px; font-size:14px; color:var(--text-dim)}
+  .feedback.good{border-color:var(--good)} .feedback.bad{border-color:var(--bad)}
+  .feedback b{color:var(--text)}
+  .feedback .pts{font-family:var(--font-mono); color:var(--accent); font-size:12px; margin-bottom:4px}
+  .fates{display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); margin-top:10px}
+  .fates span b{color:var(--text); font-weight:500}
+  .fates .sw{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:7px; vertical-align:middle}
+  .truth{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+  .truth .cell{background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px}
+  .truth .k{font-family:var(--font-mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-faint)}
+  .truth .row{display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:13px; margin-top:4px}
+  .truth .row b{color:var(--accent); font-weight:500}
+  .domes{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media(max-width:600px){ .domes{grid-template-columns:1fr} }
+  .dome-lbl{font-family:var(--font-mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-faint); margin-bottom:6px; display:flex; justify-content:space-between}
+  .dome-lbl b{color:var(--text); font-weight:500; text-transform:none; letter-spacing:0}
+  .target-desc{font-size:14px; color:var(--text-dim); margin-top:8px}
+  .target-desc b{color:var(--text)}
+  .match{font-family:var(--font-mono); font-size:12px; color:var(--text-dim); margin-top:10px; display:flex; gap:14px; flex-wrap:wrap}
+  .match b{color:var(--text); font-weight:500}
+  .why{margin-top:12px}
+  .why .opts{grid-template-columns:1fr 1fr}
+  @media(max-width:600px){ .why .opts{grid-template-columns:1fr} }
+
+  .defs{display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr; gap:12px; margin-bottom:18px}
+  @media(max-width:1000px){ .defs{grid-template-columns:1fr 1fr} .defs .eqcard{grid-column:1 / -1} }
+  @media(max-width:600px){ .defs{grid-template-columns:1fr} }
+  .def{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 18px}
+  .def .nm{font-family:var(--font-display); font-weight:600; font-size:14.5px; margin-bottom:6px}
+  .def p{font-size:13.5px; color:var(--text-dim)}
+  .def p b{color:var(--text)}
+  .eq.big{font-size:15px; margin:4px 0 10px; line-height:1.7; color:var(--text)}
+  .tm-direct{color:#5eead4} .tm-diffuse{color:#7fb8ff} .tm-path{color:#b79cff}
+  .terms{display:flex; flex-direction:column; gap:8px}
+  .term{display:grid; grid-template-columns:110px 1fr 48px; gap:10px; align-items:center; font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim)}
+  .term .tr{height:8px; background:var(--border); border-radius:100px; overflow:hidden}
+  .term .tr i{display:block; height:100%; width:0; transition:width .5s}
+  .term b{color:var(--text); font-weight:500; text-align:right}
+  .scen-nav{display:flex; align-items:center; gap:10px; margin:10px 0 2px}
+  .btn.sm{padding:5px 11px; font-size:14px; line-height:1}
+  .dots{display:flex; gap:6px; flex:1; justify-content:center; flex-wrap:wrap}
+  .dot-s{width:9px; height:9px; border-radius:50%; border:1px solid var(--border-bright); background:transparent; cursor:pointer; padding:0}
+  .dot-s[data-done="1"]{background:var(--border-bright)}
+  .dot-s[aria-current="true"]{background:var(--accent); border-color:var(--accent); box-shadow:0 0 7px var(--accent)}
+  .dot-s:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  #photonCanvas{cursor:grab; touch-action:none}
+  #photonCanvas:active{cursor:grabbing}
+  .tog{font-family:var(--font-mono); font-size:11px; letter-spacing:.04em; text-transform:none; background:transparent; color:var(--text-dim); border:1px solid var(--border-bright); border-radius:7px; padding:4px 10px; cursor:pointer}
+  .tog[aria-pressed="true"]{color:var(--accent); border-color:var(--accent); background:var(--accent-dim)}
+  .plot-toggles{display:flex; gap:6px}
+  .imgpair{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media(max-width:620px){ .imgpair{grid-template-columns:1fr} }
+  .imgpair canvas{image-rendering:pixelated; border:1px solid var(--border-bright); border-radius:8px}
+  #hzToa.picking{cursor:crosshair}
+  .swatchrow{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+  .lc{font-family:var(--font-mono); font-size:10.5px; color:var(--text-dim); display:flex; align-items:center; gap:5px}
+  .lc i{width:11px; height:11px; border-radius:3px; display:inline-block}
+  .summary{display:grid; grid-template-columns:1.1fr 1fr; gap:20px}
+  @media(max-width:860px){ .summary{grid-template-columns:1fr} }
+  .rank{font-family:var(--font-display); font-weight:700; font-size:clamp(30px,5vw,54px); letter-spacing:-.02em; line-height:1}
+  .rank-note{color:var(--text-dim); margin-top:8px; font-size:14.5px; max-width:52ch}
+  .bars{display:flex; flex-direction:column; gap:12px; margin-top:20px}
+  .bar .l{display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); margin-bottom:5px}
+  .bar .l b{color:var(--text); font-weight:500}
+  .bar .tr{height:8px; background:var(--border); border-radius:100px; overflow:hidden}
+  .bar .tr i{display:block; height:100%; background:var(--accent); width:0; transition:width .5s}
+  .learned{list-style:none; display:flex; flex-direction:column; gap:12px}
+  .learned li{display:flex; gap:12px; font-size:14px; color:var(--text-dim)}
+  .learned .pk{font-family:var(--font-mono); font-size:11px; color:var(--accent); white-space:nowrap; padding-top:2px; min-width:82px}
+  .learned b{color:var(--text); font-weight:600}
+  .card h2{font-family:var(--font-display); font-size:19px; font-weight:600; margin-bottom:10px; letter-spacing:-.01em}
+
+  footer.page{margin-top:40px; padding-top:22px; border-top:1px solid var(--border); font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); line-height:1.7}
+  .hidden{display:none!important}
+  @media(prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <div>
+      <p class="eyebrow"><span class="dot"></span>EVSC 4010 / 7010 · Intro to Remote Sensing · Week 4</p>
+      <h1>Radiative Transfer</h1>
+      <p class="qow"><b>Question of the week:</b> How is the blue sky related to the satellite images?</p>
+    </div>
+    <div class="scorebox" aria-live="polite">
+      <div class="k">Running score</div>
+      <div class="big"><span id="scoreTotal">0</span><small> / 300</small></div>
+      <div class="sub"><span>Photons <b id="sPhoton">0</b></span><span>Questions <b id="sGauntlet">0</b></span><span>Correction <b id="sHaze">0</b></span></div>
+      <input id="playerName" type="text" placeholder="Your name (optional)" aria-label="Your name" maxlength="28">
+    </div>
+  </header>
+
+  <nav class="levels" role="tablist" aria-label="Levels">
+    <button class="lvl" role="tab" data-level="photon" aria-selected="true"><span class="n"><span>Round 1</span><span class="pts" id="nPhoton">0 / 100</span></span><span class="t">Photon Run</span></button>
+    <button class="lvl" role="tab" data-level="gauntlet" aria-selected="false"><span class="n"><span>Round 2</span><span class="pts" id="nGauntlet">0 / 100</span></span><span class="t">Rapid Fire Questions</span></button>
+    <button class="lvl" role="tab" data-level="haze" aria-selected="false"><span class="n"><span>Round 3</span><span class="pts" id="nHaze">0 / 100</span></span><span class="t">Atmospheric correction</span></button>
+    <button class="lvl" role="tab" data-level="summary" aria-selected="false"><span class="n"><span>Finish</span><span class="pts" id="nTotal">0 / 300</span></span><span class="t">Scorecard</span></button>
+  </nav>
+
+  <!-- ============================ ROUND 1: PHOTON RUN ============================ -->
+  <section class="level active" id="level-photon" role="tabpanel">
+    <div class="intro">
+      <div>
+        <h2>Photon Run</h2>
+        <p>Sunlight enters at the top of the atmosphere. Each photon is scattered, absorbed, or bounced off the ground — and some make it back up to the satellite. <b>Before each run, bet on two numbers</b>: the reflectance the satellite records looking straight down (ρ*), and how much of that signal is path radiance. Seven scenarios; land within 15 points of the model for full marks.</p>
+      </div>
+      <button class="btn ghost" id="photonReset">Restart round</button>
+    </div>
+
+    <div class="defs">
+      <div class="def eqcard">
+        <div class="nm">The equation behind every scenario</div>
+        <div class="eq big" id="eqCase1">No atmosphere (the Moon): &nbsp;L<sub>sat</sub> = <span class="tm-direct">(R/π)·E<sub>o</sub>cos θ</span></div>
+        <div class="eq big">With an atmosphere: &nbsp;L<sub>sat</sub> = <span class="tm-direct">(R/π)·T<sub>φ</sub>·T<sub>θ</sub>·E<sub>o</sub>cos θ</span> + <span class="tm-diffuse">(R/π)·T<sub>φ</sub>·E<sub>D</sub></span> + <span class="tm-path">L<sub>path</sub></span></div>
+        <p>Three routes to the sensor: sunlight that came straight down, reflected, and went straight up (<span class="tm-direct">teal</span>); scattered skylight E<sub>D</sub> that reached the pixel and was reflected (<span class="tm-diffuse">blue</span>); and light scattered toward the sensor without ever touching the ground (<span class="tm-path">violet</span>). R is surface reflectance, T<sub>θ</sub> and T<sub>φ</sub> the atmospheric transmissions in and out, E<sub>o</sub> the solar irradiance.</p>
+      </div>
+      <div class="def">
+        <div class="nm">τ — optical thickness</div>
+        <p>How opaque the atmosphere is along a vertical path. A direct beam survives with probability e<sup>−τ</sup>: τ = 0.1 removes 10%, τ = 1 removes 63%, τ = 3 removes 95%. Clean air at 550 nm is τ ≈ 0.1; a thick cloud can exceed 20.</p>
+      </div>
+      <div class="def">
+        <div class="nm">m — airmass</div>
+        <p>Path length through the atmosphere relative to straight down, ≈ sec θ: 1 with the sun overhead, 2 at θ = 60°, about 38 at the horizon. Beer's law along the slant path is T<sub>θ</sub> = e<sup>−τ·m</sup>.</p>
+      </div>
+      <div class="def">
+        <div class="nm">ω₀ — single-scattering albedo</div>
+        <p>Of the light a particle removes from the beam, the fraction it scatters rather than absorbs. Air molecules and cloud droplets: ω₀ ≈ 1. Soot-rich smoke: ω₀ ≈ 0.7–0.85 — the missing light is absorbed and warms the air.</p>
+      </div>
+    </div>
+
+    <div class="lab">
+      <section class="panel">
+        <div class="plot-title"><span>Photon paths through the atmosphere</span><span id="photonStatus">Waiting for your bet</span></div>
+        <canvas id="photonCanvas" width="900" height="648" role="img" aria-label="Three-dimensional view of photon trajectories between the top of the atmosphere and the surface"></canvas>
+        <div class="fates">
+          <span><i class="sw" style="background:#5eead4"></i><b>Direct</b> — straight down, reflected, straight up</span>
+          <span><i class="sw" style="background:#7fb8ff"></i><b>Skylight E<sub>D</sub></b> — scattered, then reflected</span>
+          <span><i class="sw" style="background:#b79cff"></i><b>Path radiance</b> — never touched the ground</span>
+          <span><i class="sw" style="background:#ff7b8f"></i><b>Absorbed in the air</b> — ends at ×</span>
+          <span><i class="sw" style="background:#5a6572"></i><b>Absorbed by the surface</b></span>
+        </div>
+        <p class="plot-foot">Drag the scene to rotate · 12 photons drawn, statistics from 40,000 · horizontal spread is compressed and path-radiance turning points are raised so the routes stay legible</p>
+      </section>
+      <aside class="panel" id="photonSide">
+        <div class="round-head"><span class="rn" id="phRoundLbl">Scenario 1 of 7</span><span class="rt" id="phRoundTitle"></span></div>
+        <div class="scen-nav">
+          <button class="btn ghost sm" id="phPrev" aria-label="Previous scenario">←</button>
+          <div class="dots" id="phDots"></div>
+          <button class="btn ghost sm" id="phFwd" aria-label="Next scenario">→</button>
+        </div>
+        <div class="progress"><i id="phProg"></i></div>
+        <p id="phRoundDesc" style="font-size:14px;color:var(--text-dim)"></p>
+        <div class="params" id="phParams"></div>
+        <div id="phBets">
+          <div class="bet">
+            <div class="ctrl-label"><span>Reflectance the satellite sees, ρ* = πL<sub>sat</sub> / (E<sub>o</sub>cos θ)</span><span class="v" id="bet1v">30%</span></div>
+            <input type="range" id="bet1" min="0" max="100" step="1" value="30" aria-label="Your bet: apparent reflectance seen by the satellite, in percent">
+            <div class="range-ends"><span>0%</span><span>100%</span></div>
+          </div>
+          <div class="bet">
+            <div class="ctrl-label"><span>…of which is path radiance (L<sub>path</sub>)</span><span class="v" id="bet2v">30%</span></div>
+            <input type="range" id="bet2" min="0" max="100" step="1" value="30" aria-label="Your bet: percent of satellite photons that are path radiance">
+            <div class="range-ends"><span>0%</span><span>100%</span></div>
+          </div>
+          <div class="btnrow"><button class="btn" id="phRun">Lock bet &amp; run</button></div>
+        </div>
+        <div id="phResult" class="hidden">
+          <div class="truth">
+            <div class="cell"><div class="k">Apparent reflectance ρ*</div><div class="row"><span>You</span><b id="t1you"></b></div><div class="row"><span>Model</span><b id="t1true"></b></div></div>
+            <div class="cell"><div class="k">Path radiance share</div><div class="row"><span>You</span><b id="t2you"></b></div><div class="row"><span>Model</span><b id="t2true"></b></div></div>
+          </div>
+          <div class="feedback" id="phFeedback"></div>
+          <div class="ctrl-label" style="margin-top:14px"><span>What L<sub>sat</sub> was made of</span></div>
+          <div class="terms" id="phTerms"></div>
+          <div class="readouts" style="margin-top:12px">
+            <div class="ro"><span class="ro-k">T<sub>θ</sub> from Beer's law <small>e<sup>−τ·m</sup></small></span><span class="ro-v" id="roBeer"></span></div>
+            <div class="ro"><span class="ro-k">T<sub>θ</sub> counted by Monte Carlo <small>photons reaching the ground unscattered</small></span><span class="ro-v" id="roBeerMC"></span></div>
+            <div class="ro"><span class="ro-k">Skylight E<sub>D</sub> / E<sub>o</sub>cos θ <small>scattered photons that still reached the ground</small></span><span class="ro-v" id="roDiffuse"></span></div>
+            <div class="ro"><span class="ro-k">T<sub>φ</sub> straight up <small>e<sup>−τ</sup>, nadir view</small></span><span class="ro-v" id="roTphi"></span></div>
+            <div class="ro"><span class="ro-k">L<sub>sat</sub> / (E<sub>o</sub>cos θ) <small>radiance per unit irradiance = ρ*/π, in sr<sup>−1</sup></small></span><span class="ro-v" id="roLsat"></span></div>
+            <div class="ro"><span class="ro-k">Photons leaving to space, all directions <small>a flux (hemispheric), not what a nadir sensor records</small></span><span class="ro-v" id="roHemi"></span></div>
+          </div>
+          <div class="btnrow"><button class="btn" id="phNext">Next scenario</button></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ ROUND 2: SCATTERING GAUNTLET ============================ -->
+  <section class="level" id="level-gauntlet" role="tabpanel">
+    <div class="intro">
+      <div>
+        <h2>Rapid Fire Questions</h2>
+        <p>Ten questions, 10 points apiece, no clock. Classify the scattering regime from particle size and wavelength (x = 2πr/λ), estimate Rayleigh ratios, apply Beer's law, and explain the sky. <b>Numeric answers earn full marks within 25%</b> of the right value.</p>
+      </div>
+      <button class="btn ghost" id="gReset">New set of questions</button>
+    </div>
+    <div class="lab">
+      <section class="panel">
+        <div class="round-head"><span class="rn" id="gCount">Question 1 of 10</span><span class="rt" id="gType"></span></div>
+        <div class="progress"><i id="gProg"></i></div>
+        <div class="qtext" id="gQ"></div>
+        <div id="gAnswer"></div>
+        <div id="gFeedback" class="hidden"></div>
+        <div class="btnrow"><button class="btn hidden" id="gNext">Next question</button></div>
+      </section>
+      <aside class="panel">
+        <div class="plot-title"><span>Size parameter · where does this case sit?</span></div>
+        <canvas id="regimeCanvas" width="520" height="300" role="img" aria-label="Number line of the size parameter x with Rayleigh, Mie and geometric-optics regimes"></canvas>
+        <p class="plot-foot" id="regimeFoot">Rayleigh x ≲ 0.2 · Mie 0.2–2000 · geometric x ≳ 2000 · negligible below 10⁻⁴ here (the lecture chart draws that line at 0.002; air molecules in visible light sit at x ≈ 10⁻³ and still make the blue sky)</p>
+        <div class="readouts" style="margin-top:14px">
+          <div class="ro"><span class="ro-k">Rayleigh efficiency</span><span class="ro-v"><span class="eq">K<sub>λ</sub> ∝ λ<sup>−4</sup></span></span></div>
+          <div class="ro"><span class="ro-k">Beer's law</span><span class="ro-v"><span class="eq">I = I<sub>∞</sub> e<sup>−τ sec θ</sup></span></span></div>
+          <div class="ro"><span class="ro-k">Streak</span><span class="ro-v" id="gStreak">0</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ ROUND 3: ATMOSPHERIC CORRECTION ============================ -->
+  <section class="level" id="level-haze" role="tabpanel">
+    <div class="intro">
+      <div>
+        <h2>Atmospheric correction</h2>
+        <p>A synthetic Landsat-like scene has been pushed through a simplified, reflectance form of the Round 1 equation — ρ* = ρ·T<sub>θ</sub>T<sub>φ</sub> + ρ<sub>path</sub>, with no skylight term — using a hidden path contribution. <b>Your job is to get the surface reflectance back.</b> Four steps, 25 points each: find a dark target, measure the haze, extend it across the bands, and read what changed.</p>
+      </div>
+      <button class="btn ghost" id="hzReset">Restart round</button>
+    </div>
+    <div class="lab">
+      <section class="panel">
+        <div class="plot-title"><span>Scene · 180 × 120 pixels, four bands</span>
+          <div class="plot-toggles">
+            <button class="tog" id="hzViewRGB" aria-pressed="true">True colour</button>
+            <button class="tog" id="hzViewNDVI" aria-pressed="false">NDVI</button>
+          </div>
+        </div>
+        <div class="imgpair">
+          <div>
+            <div class="dome-lbl"><span>Top of atmosphere — what the sensor records</span><b id="hzToaTag">hazy</b></div>
+            <canvas id="hzToa" width="540" height="360" role="img" aria-label="Top-of-atmosphere image of the synthetic scene"></canvas>
+          </div>
+          <div>
+            <div class="dome-lbl"><span>Your corrected surface reflectance</span><b id="hzCorTag">uncorrected</b></div>
+            <canvas id="hzCor" width="540" height="360" role="img" aria-label="Surface reflectance image after your correction"></canvas>
+          </div>
+        </div>
+        <p class="plot-foot" id="hzFoot">Both panels use the same stretch, so any change you see is the correction, not the display</p>
+        <div class="plot-title" style="margin-top:16px"><span>Blue-band histogram · the dark tail is where L<sub>path</sub> hides</span></div>
+        <canvas id="hzHist" width="900" height="200" role="img" aria-label="Histogram of blue-band top-of-atmosphere reflectance"></canvas>
+      </section>
+      <aside class="panel">
+        <div class="round-head"><span class="rn" id="hzStepLbl">Step 1 of 4</span><span class="rt" id="hzTitle"></span></div>
+        <div class="scen-nav">
+          <button class="btn ghost sm" id="hzPrev" aria-label="Previous step">←</button>
+          <div class="dots" id="hzDots"></div>
+          <button class="btn ghost sm" id="hzFwd" aria-label="Next step">→</button>
+        </div>
+        <div class="progress"><i id="hzProg"></i></div>
+        <p id="hzDesc" style="font-size:14px;color:var(--text-dim)"></p>
+        <div id="hzBody"></div>
+        <div id="hzFeedback" class="hidden"></div>
+        <div class="ctrl-block" style="margin-top:18px">
+          <div class="ctrl-label"><span>Correction so far</span><span class="v" id="hzPts">0 / 100</span></div>
+          <div class="readouts">
+            <div class="ro"><span class="ro-k">Your L<sub>path</sub> <small>blue · green · red · NIR, expressed as reflectance (ρ<sub>path</sub>)</small></span><span class="ro-v" id="hzRoPath"></span></div>
+            <div class="ro"><span class="ro-k">True L<sub>path</sub> <small>revealed after step 3</small></span><span class="ro-v" id="hzRoTrue">hidden</span></div>
+            <div class="ro"><span class="ro-k">Two-way transmittance T<sub>θ</sub>·T<sub>φ</sub> <small>given to you</small></span><span class="ro-v" id="hzRoT"></span></div>
+            <div class="ro"><span class="ro-k">Reflectance error <small>RMSE against the true surface</small></span><span class="ro-v" id="hzRoRms"></span></div>
+            <div class="ro"><span class="ro-k">Forest NDVI <small>true · at sensor · corrected</small></span><span class="ro-v" id="hzRoNdvi"></span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ SCORECARD ============================ -->
+  <section class="level" id="level-summary" role="tabpanel">
+    <div class="summary">
+      <section class="panel">
+        <div class="plot-title"><span>Scorecard</span><span id="sumName"></span></div>
+        <div class="rank" id="sumRank">—</div>
+        <p class="rank-note" id="sumNote">Play the three rounds to earn a rank.</p>
+        <div class="bars">
+          <div class="bar"><div class="l"><span>Photon Run</span><b id="b1">0 / 100</b></div><div class="tr"><i id="bb1"></i></div></div>
+          <div class="bar"><div class="l"><span>Rapid Fire Questions</span><b id="b2">0 / 100</b></div><div class="tr"><i id="bb2"></i></div></div>
+          <div class="bar"><div class="l"><span>Atmospheric correction</span><b id="b3">0 / 100</b></div><div class="tr"><i id="bb3"></i></div></div>
+        </div>
+        <div class="btnrow"><button class="btn ghost" id="sumReplay">Play again from Round 1</button></div>
+      </section>
+      <section class="panel card">
+        <h2>What the three rounds were really about</h2>
+        <ul class="learned">
+          <li><span class="pk">Round 1</span><span><b>L<sub>sat</sub> = (R/π)·T<sub>φ</sub>[T<sub>θ</sub>E<sub>o</sub>cos θ + E<sub>D</sub>] + L<sub>path</sub>.</b> On the Moon only the first term survives, and every atmospheric term you added afterwards is something a correction has to undo. Only the fraction T<sub>θ</sub> = e<sup>−τ·m</sup> reaches the ground unscattered; the rest is scattered (some of it still arriving as skylight E<sub>D</sub>), absorbed, or sent to the sensor without ever touching the ground — that last share is L<sub>path</sub>. Over dark water it dominates, which is exactly what dark-target correction exploits.</span></li>
+          <li><span class="pk">Round 2</span><span><b>The size parameter x = 2πr/λ decides the regime.</b> Molecules scatter as λ<sup>−4</sup> (blue sky, red sunset, hazy blue band); cloud droplets and coarse haze particles scatter with little colour preference (white clouds, grey haze), while fine smoke (0.1–0.3 µm) sits in between — it still scatters blue more than red and fades in the shortwave infrared, which Week 9 uses to see through a smoke plume; and at a 10 cm radar wavelength air is effectively transparent while raindrops still scatter in the Rayleigh regime — which is why weather radar sees rain.</span></li>
+          <li><span class="pk">Round 3</span><span><b>Correction runs the equation backwards.</b> Subtract L<sub>path</sub>, divide by the transmissions, and surface reflectance comes back. A dark target gives you L<sub>path</sub> in one band; a spectral model carries it to the rest. Getting it wrong does not just dim the image — it biases every index computed from it, which is why an uncorrected NDVI time series drifts with the haze.</span></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <footer class="page">
+    Self-contained teaching module · everything computed live in-browser, no data leaves the page — safe to host on GitHub Pages.
+    Round 1: plane-parallel Monte Carlo photon transport traced in three dimensions; grey (one τ for all wavelengths); Rayleigh and Henyey–Greenstein phase functions; Lambertian surfaces; partial cloud via the independent-column approximation. The satellite's reading is the radiance escaping within 25° of nadir, reported as apparent reflectance ρ* = πL<sub>sat</sub>/(E<sub>o</sub>cos θ). Photons reflected by the surface and then scattered on the way up are counted with the skylight term; full models treat them as diffuse upward transmission and adjacency. In the drawing, horizontal spread is compressed and path-radiance turning points are raised into the upper layer — legibility choices, not physics.
+    Round 2: size parameter x = 2πr/λ with regime boundaries from the lecture chart; Rayleigh optical depth from Bodhaine et al. (1999); airmass from Kasten &amp; Young (1989).
+    Round 3: synthetic four-band scene, Rayleigh optical depth plus a light Ångström aerosol (τ<sub>550</sub> = 0.02, α = 1.3), sun at 45°; no skylight or adjacency term.
+  </footer>
+</div>
+
+<script>
+"use strict";
+// ===================== Week 4 physics core (no DOM) =====================
+// Everything here is pure so it can be unit-tested in Node before being inlined.
+
+// ---- Rayleigh optical depth, sea level 1013.25 hPa (Bodhaine et al. 1999, eq. 30 fit) ----
+// lam in micrometres. Valid ~0.25–4 µm.
+function tauRayleigh(lam_um, pressure_hPa){
+  const l2 = lam_um*lam_um, il2 = 1/l2;
+  const num = 1.0455996 - 341.29061*il2 - 0.90230850*l2;
+  const den = 1 + 0.0027059889*il2 - 85.968563*l2;
+  const tau0 = 0.0021520 * num/den;
+  return tau0 * ((pressure_hPa==null?1013.25:pressure_hPa)/1013.25);
+}
+
+// ---- Aerosol optical depth, Ångström law referenced to 550 nm ----
+function tauAerosol(lam_um, aod550, alpha){
+  return aod550 * Math.pow(lam_um/0.55, -alpha);
+}
+
+// ---- Relative airmass (Kasten & Young 1989); theta in degrees. m(0)=1, m(90)≈37.9 ----
+function airmass(theta_deg){
+  const t = Math.min(Math.max(theta_deg,0), 90);
+  return 1/(Math.cos(t*Math.PI/180) + 0.50572*Math.pow(96.07995 - t, -1.6364));
+}
+
+// ---- Monte Carlo photon transport (plane-parallel, 3-D directions) ----
+// p: {tau, omega0, fR, g, albedo R, theta_s, N, keepPaths, cloudFrac, tauCloud}
+// Photons in a "cloudy column" carry tau + tauCloud (independent-column approximation).
+// Fates are recorded at the moment each photon terminates; trajectories are true 3-D.
+function sampleHG(g, rnd){
+  if(Math.abs(g)<1e-3) return 2*rnd()-1;
+  const s=(1-g*g)/(1-g+2*g*rnd());
+  return (1+g*g-s*s)/(2*g);
+}
+function sampleRayleigh(rnd){
+  const q = 2*(2*rnd()-1);
+  const s = Math.cbrt(q + Math.sqrt(q*q+1)), t = Math.cbrt(q - Math.sqrt(q*q+1));
+  return Math.max(-1,Math.min(1, s+t));
+}
+function scatterDir(u, cosT, phi){
+  const sinT=Math.sqrt(Math.max(0,1-cosT*cosT)), cp=Math.cos(phi), sp=Math.sin(phi);
+  const [ux,uy,uz]=u;
+  if(Math.abs(uz)>0.99999) return [sinT*cp, sinT*sp, (uz>0?1:-1)*cosT];
+  const d=Math.sqrt(Math.max(1e-12,1-uz*uz));
+  return [ sinT*(ux*uz*cp - uy*sp)/d + ux*cosT,
+           sinT*(uy*uz*cp + ux*sp)/d + uy*cosT,
+           -d*sinT*cp + uz*cosT ];
+}
+function monteCarlo(p, rnd){
+  rnd = rnd || Math.random;
+  const N=p.N||20000, keep=p.keepPaths||0;
+  const cf=p.cloudFrac||0, tc=p.tauCloud||0;
+  const res={toSpace_direct:0,toSpace_diffuseDown:0,toSpace_scatUp:0,toSpace_path:0,absAtm:0,absSurf:0,reachedSurfaceDirect:0,reachedSurfaceDiffuse:0,
+             nad_direct:0,nad_diffuseDown:0,nad_scatUp:0,nad_path:0,N};
+  const cosCone=Math.cos((p.coneDeg||25)*Math.PI/180);
+  const th=p.theta_s*Math.PI/180;
+  const u0=[Math.sin(th),0,-Math.cos(th)];
+  const paths=[];
+  for(let n=0;n<N;n++){
+    const cloudy = cf>0 && rnd()<cf;
+    const tau = p.tau + (cloudy? tc : 0);
+    let u=u0.slice(), P=[0,0,tau];
+    let scatBefore=0, scatAfter=0, hitSurf=false, fate=null;
+    const traj = n<keep ? [P.slice()] : null; let bounceIdx=-1;
+    let guard=0;
+    while(fate===null && guard++<20000){
+      const dtau = tau<=0 ? 1e9 : -Math.log(1-rnd());
+      let znew = P[2] + u[2]*dtau;
+      if(u[2]<0 && znew<=0){                       // reaches the surface
+        const t=P[2]/(-u[2]); P=[P[0]+u[0]*t, P[1]+u[1]*t, 0];
+        if(traj) traj.push(P.slice());
+        if(!hitSurf){ if(scatBefore===0) res.reachedSurfaceDirect++; else res.reachedSurfaceDiffuse++; }
+        if(rnd()<p.albedo){ hitSurf=true; if(traj) bounceIdx=traj.length-1;
+          const uz=Math.sqrt(rnd()), ph=2*Math.PI*rnd(), s=Math.sqrt(1-uz*uz);
+          u=[s*Math.cos(ph), s*Math.sin(ph), uz];
+        } else fate='absSurf';
+        continue;
+      }
+      if(u[2]>0 && znew>=tau){                     // escapes to space
+        const t=(tau-P[2])/u[2]; P=[P[0]+u[0]*t, P[1]+u[1]*t, tau];
+        if(traj) traj.push(P.slice());
+        if(!hitSurf) fate='path';
+        else if(scatBefore===0 && scatAfter===0) fate='direct';
+        else if(scatAfter===0) fate='diffuseDown';
+        else fate='scatUp';
+        continue;
+      }
+      P=[P[0]+u[0]*dtau, P[1]+u[1]*dtau, znew];    // interaction inside the layer
+      if(traj) traj.push(P.slice());
+      if(rnd()>p.omega0){ fate='absAtm'; continue; }
+      if(hitSurf) scatAfter++; else scatBefore++;
+      const cosT = (rnd()<p.fR) ? sampleRayleigh(rnd) : sampleHG(p.g,rnd);
+      u=scatterDir(u,cosT,2*Math.PI*rnd());
+    }
+    if(fate===null) fate='absAtm';
+    if(fate!=='absAtm' && fate!=='absSurf' && u[2]>=cosCone) res['nad_'+fate]++;   // escaped toward a nadir-looking sensor
+    if(fate==='path') res.toSpace_path++; else if(fate==='direct') res.toSpace_direct++; else if(fate==='diffuseDown') res.toSpace_diffuseDown++; else if(fate==='scatUp') res.toSpace_scatUp++; else if(fate==='absAtm') res.absAtm++; else res.absSurf++;
+    if(traj) paths.push({traj, fate, bounceIdx, hitSurf, cloudy, tauEff:tau, u0:u0.slice(), u1:u.slice()});
+  }
+  for(const k of Object.keys(res)) if(k!=='N') res[k]/=N;
+  res.paths=paths;
+  return res;
+}
+
+// ---- Size parameter & regime (lecture chart thresholds) ----
+function sizeParam(r_um, lam_um){ return 2*Math.PI*r_um/lam_um; }
+function regime(x){
+  if(x<1e-4) return 'negligible';
+  if(x<0.2) return 'rayleigh';
+  if(x<2000) return 'mie';
+  return 'geometric';
+}
+
+
+(function(){
+  // ======================= shared state =======================
+  const S = { photon:0, gauntlet:0, haze:0 };
+  const $ = id => document.getElementById(id);
+  function fmtPct(v){ return (v*100).toFixed(v*100<10?1:0)+'%'; }
+  function updateScore(){
+    const tot=S.photon+S.gauntlet+S.haze;
+    $('scoreTotal').textContent=tot;
+    $('sPhoton').textContent=S.photon; $('sGauntlet').textContent=S.gauntlet; $('sHaze').textContent=S.haze;
+    $('nPhoton').textContent=S.photon+' / 100'; $('nGauntlet').textContent=S.gauntlet+' / 100'; $('nHaze').textContent=S.haze+' / 100'; $('nTotal').textContent=tot+' / 300';
+    renderSummary();
+  }
+  // tabs
+  const tabs=[...document.querySelectorAll('.lvl')];
+  function showLevel(name){
+    tabs.forEach(t=>t.setAttribute('aria-selected', t.dataset.level===name?'true':'false'));
+    document.querySelectorAll('section.level').forEach(s=>s.classList.toggle('active', s.id==='level-'+name));
+    if(name==='haze') { requestAnimationFrame(()=>{ hzRender(); }); }
+    if(name==='photon') requestAnimationFrame(()=>{ resizePhoton(); });
+    if(name==='gauntlet') requestAnimationFrame(()=>{ drawRegime(gCurrentX, gCurrentLbl); });
+    if(name==='summary') renderSummary();
+  }
+  tabs.forEach(t=>t.addEventListener('click',()=>showLevel(t.dataset.level)));
+
+  // ======================= ROUND 1: PHOTON RUN =======================
+  // Scenarios walk through the terms of  L_sat = (R/π)·T_φ[T_θ·E_o cosθ + E_D] + L_path,
+  // starting from the no-atmosphere Moon case where only the first term exists.
+  const PH_SCEN=[
+    {title:'The Moon — no atmosphere', desc:'Case 1 from the handout. With no air there is nothing to scatter or absorb: T<sub>θ</sub> = T<sub>φ</sub> = 1, E<sub>D</sub> = 0, L<sub>path</sub> = 0, and L<sub>sat</sub> = (R/π)·E<sub>o</sub>cos θ. Lunar regolith reflects about 12% (treated here as a Lambertian surface, which the real Moon is not).',
+     surf:'moon', tau:0, omega0:1, fR:0, g:0, R:0.12, theta:30, change:'baseline'},
+    {title:'Clear day over forest', desc:'Add a thin atmosphere over a forest canopy (broadband R ≈ 0.15). Which of the three terms carries the signal now?',
+     surf:'forest', tau:0.15, omega0:0.95, fR:0.7, g:0.7, R:0.15, theta:30, change:'τ 0 → 0.15'},
+    {title:'Hazy afternoon, same forest', desc:'A humid haze quadruples τ. R and θ have not changed — only T<sub>θ</sub>, T<sub>φ</sub>, E<sub>D</sub> and L<sub>path</sub> respond.',
+     surf:'forest', tau:0.6, omega0:0.92, fR:0.25, g:0.7, R:0.15, theta:30, change:'τ 0.15 → 0.6'},
+    {title:'Same haze, low sun', desc:'Late in the day: θ = 75°, so m ≈ 3.8. The atmosphere is identical; the slant path is not. Watch T<sub>θ</sub> = e<sup>−τ·m</sup>.',
+     surf:'forest', tau:0.6, omega0:0.92, fR:0.25, g:0.7, R:0.15, theta:75, change:'θ 30° → 75°'},
+    {title:'Scattered clouds', desc:'Half the sky is covered by thick, bright cloud (τ ≈ 6, ω₀ ≈ 1). Clouds scatter almost everything they intercept, so E<sub>D</sub> becomes a major way light reaches the pixel — this is why you can still read a book in shadow.',
+     surf:'forest', tau:0.2, omega0:0.99, fR:0.15, g:0.85, R:0.15, theta:35, cloudFrac:0.5, tauCloud:6, change:'50% cloud cover added'},
+    {title:'Deep clear lake', desc:'Moderate haze over water that reflects only 3%. With R almost zero, both surface terms nearly vanish — where does L<sub>sat</sub> come from?',
+     surf:'water', tau:0.4, omega0:0.93, fR:0.35, g:0.7, R:0.03, theta:35, change:'R 0.15 → 0.03'},
+    {title:'Fresh snow', desc:'The same haze over snow with R = 0.8. A bright surface feeds both surface terms — and light reflected upward can be scattered back down and reflected again.',
+     surf:'snow', tau:0.4, omega0:0.93, fR:0.35, g:0.7, R:0.80, theta:35, change:'R 0.03 → 0.8'}
+  ];
+  const PH_N=PH_SCEN.length, PH_MAX=100/PH_N, PH_DRAW=12, PH_TOL=15, PH_ZERO=40, PH_NPH=40000, PH_CONE=25;
+  const PH_CONE_FRAC=Math.pow(Math.sin(PH_CONE*Math.PI/180),2);   // share of a Lambertian hemisphere inside the nadir cone
+  // Radiance a nadir sensor records, expressed as apparent reflectance rho* = pi·L/(E0 cos theta)
+  function phNadir(r,sc){ if(sc && sc.tau===0) return {rho:sc.R, direct:1, diffuse:0, path:0};   // vacuum: exact, no sampling noise
+    const d=r.nad_direct, f=r.nad_diffuseDown+r.nad_scatUp, pa=r.nad_path, t=d+f+pa;
+    return {rho:t/PH_CONE_FRAC, direct:t?d/t:0, diffuse:t?f/t:0, path:t?pa/t:0}; }
+  let phIdx=0, phAnim=null;
+  const phState=PH_SCEN.map(()=>({bet1:30,bet2:30,run:false,res:null,pts:0,shown:0}));
+  const phCv=$('photonCanvas'), phCtx=phCv.getContext('2d');
+  const FATE_COL={direct:'#5eead4', diffuseDown:'#7fb8ff', scatUp:'#7fb8ff', path:'#b79cff', absAtm:'#ff7b8f', absSurf:'#94a3b1'};
+
+  // ---------- 3-D scene ----------
+  const CAM={az:0.42, el:0.28, dist:5.2, zc:0.34, fk:1.62, cy:0.58};
+  const BOX=1.0, HS=0.78, RAY_R=0.92, RING=0.68;
+  function proj(p,W,H){
+    const ca=Math.cos(CAM.az), sa=Math.sin(CAM.az);
+    const x=p[0]*ca-p[1]*sa, y=p[0]*sa+p[1]*ca, z=p[2]-CAM.zc;
+    const ce=Math.cos(CAM.el), se=Math.sin(CAM.el);
+    const yy=y*ce-z*se, zz=y*se+z*ce;
+    const d=yy+CAM.dist, f=(W*CAM.fk)/Math.max(d,0.25);
+    return {x:W/2+x*f, y:H*CAM.cy-zz*f, d, f};
+  }
+  function prand(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+  function poly(ctx,pts,W,H){ ctx.beginPath(); pts.forEach((p,i)=>{ const q=proj(p,W,H); i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); }); ctx.closePath(); }
+
+  function resizePhoton(){
+    const w=phCv.clientWidth||900, h=Math.round(w*0.72);
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    phCv.width=w*dpr; phCv.height=h*dpr; phCv.style.height=h+'px'; phCtx.setTransform(dpr,0,0,dpr,0,0);
+    drawPhotonScene(phState[phIdx].shown);
+  }
+  // drag to rotate
+  (function(){
+    let drag=false, lx=0, ly=0;
+    const down=e=>{ drag=true; lx=e.clientX; ly=e.clientY; phCv.setPointerCapture&&phCv.setPointerCapture(e.pointerId); };
+    const move=e=>{ if(!drag) return; CAM.az+=(e.clientX-lx)*0.008; CAM.el=Math.max(0.06,Math.min(0.85,CAM.el+(e.clientY-ly)*0.005)); lx=e.clientX; ly=e.clientY; drawPhotonScene(phState[phIdx].shown); };
+    const up=()=>{ drag=false; };
+    phCv.addEventListener('pointerdown',down); phCv.addEventListener('pointermove',move);
+    phCv.addEventListener('pointerup',up); phCv.addEventListener('pointercancel',up); phCv.addEventListener('pointerleave',up);
+  })();
+
+  // build drawable photon geometry in world coordinates
+  function photonGeometry(sc,res){
+    if(!res) return [];
+    const paths=res.paths.slice(0,PH_DRAW);
+    const starts=paths.map((p,i)=>{ const a=(i+0.5)/PH_DRAW*Math.PI*2 + 0.6; return [RING*BOX*Math.cos(a), RING*BOX*Math.sin(a)]; });
+    // vacuum case: synthesise a down-and-up ray at the surface
+    if(sc.tau<=0){
+      return paths.map((p,i)=>{
+        const s=starts[i], u0=p.u0, u1=p.u1;
+        const A=[s[0]-u0[0]*HS/Math.abs(u0[2]), s[1]-u0[1]*HS/Math.abs(u0[2]), HS];
+        const Bp=[s[0],s[1],0];
+        const pts=[A,Bp];
+        if(p.fate!=='absSurf') pts.push([s[0]+u1[0]*HS/Math.max(u1[2],0.15), s[1]+u1[1]*HS/Math.max(u1[2],0.15), HS]);
+        return {pts, fate:p.fate, bounceIdx:p.fate==='absSurf'?-1:1, bounce:Bp};
+      });
+    }
+    // horizontal compression so every drawn ray stays inside the central band
+    let maxR=1e-6;
+    paths.forEach((p,i)=>p.traj.forEach(t=>{ maxR=Math.max(maxR, Math.hypot(t[0],t[1])); }));
+    const k=Math.min(1, (RAY_R-RING)*BOX/maxR);
+    return paths.map((p,i)=>{
+      const s=starts[i], te=p.tauEff;
+      // raise path-radiance turning points into the upper part of the layer
+      let zmin=Infinity; p.traj.forEach(t=>{ if(t[2]<zmin) zmin=t[2]; });
+      const lift = (p.fate==='path' && zmin < 0.70*te && te>zmin) ? (0.30*te)/(te-zmin) : 1;
+      const pts=p.traj.map(t=>{
+        const z = te - (te-t[2])*lift;
+        return [s[0]+t[0]*k, s[1]+t[1]*k, Math.max(0,Math.min(te,z))/te*HS];
+      });
+      return {pts, fate:p.fate, bounceIdx:p.bounceIdx, bounce:p.bounceIdx>=0?pts[p.bounceIdx]:null, cloudy:p.cloudy};
+    });
+  }
+
+  function surfaceItems(sc,W,H){
+    const items=[], r=prand(9);
+    if(sc.surf==='forest'||sc.surf==='snow'){
+      const n= sc.surf==='forest' ? 46 : 16;
+      for(let i=0;i<n;i++){
+        const a=r()*Math.PI*2, rad=0.30+r()*0.88;
+        const x=Math.cos(a)*rad*BOX, y=Math.sin(a)*rad*BOX;
+        if(Math.abs(x)>BOX||Math.abs(y)>BOX) continue;
+        const hgt=(sc.surf==='forest'? 0.085+r()*0.055 : 0.05+r()*0.03), conifer=r()<0.55, sh=r();
+        items.push({p:[x,y,0], draw(ctx){
+          const b=proj([x,y,0],W,H), t=proj([x,y,hgt],W,H), wdt=Math.max(2,0.055*b.f);
+          if(sc.surf==='snow'){ ctx.strokeStyle='#3a4655'; ctx.lineWidth=Math.max(1.2,wdt*0.28); ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(t.x,t.y); ctx.stroke(); return; }
+          ctx.strokeStyle='#3b2f1d'; ctx.lineWidth=Math.max(1.4,wdt*0.3);
+          ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(b.x,b.y-(b.y-t.y)*0.28); ctx.stroke();
+          const g=ctx.createLinearGradient(t.x,t.y,b.x,b.y);
+          if(conifer){ g.addColorStop(0,`rgb(${52+sh*26},${132+sh*40},${88+sh*24})`); g.addColorStop(1,`rgb(${18+sh*10},${58+sh*18},${38+sh*10})`); ctx.fillStyle=g;
+            ctx.beginPath(); ctx.moveTo(t.x,t.y); ctx.lineTo(b.x-wdt,b.y-(b.y-t.y)*0.18); ctx.lineTo(b.x+wdt,b.y-(b.y-t.y)*0.18); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(t.x,t.y-(b.y-t.y)*0.06); ctx.lineTo(b.x-wdt*0.66,b.y-(b.y-t.y)*0.52); ctx.lineTo(b.x+wdt*0.66,b.y-(b.y-t.y)*0.52); ctx.closePath(); ctx.fill();
+          } else { g.addColorStop(0,`rgb(${74+sh*34},${158+sh*40},${74+sh*26})`); g.addColorStop(1,`rgb(${24+sh*12},${72+sh*20},${30+sh*10})`); ctx.fillStyle=g;
+            const cy2=t.y+(b.y-t.y)*0.30, rr=wdt*1.15;
+            ctx.beginPath(); ctx.ellipse(b.x,cy2,rr,rr*0.86,0,0,7); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(b.x-rr*0.7,cy2+rr*0.4,rr*0.62,rr*0.54,0,0,7); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(b.x+rr*0.7,cy2+rr*0.36,rr*0.6,rr*0.52,0,0,7); ctx.fill(); }
+        }});
+      }
+    }
+    if(sc.cloudFrac){
+      for(let i=0;i<9;i++){
+        const a=r()*Math.PI*2, rad=0.25+r()*0.85;
+        const x=Math.cos(a)*rad*BOX, y=Math.sin(a)*rad*BOX, z=(0.50+r()*0.16)*HS, s=0.15+r()*0.10;
+        items.push({p:[x,y,z], draw(ctx){
+          const c=proj([x,y,z],W,H), rr=s*c.f;
+          ctx.save(); ctx.globalAlpha=.82;
+          [[0,0,1],[-0.7,0.18,0.66],[0.72,0.2,0.6],[-0.3,-0.24,0.58],[0.34,-0.2,0.54]].forEach(([dx,dy,ds])=>{
+            const g=ctx.createRadialGradient(c.x+dx*rr,c.y+dy*rr*0.6-rr*0.1,rr*0.1,c.x+dx*rr,c.y+dy*rr*0.6,rr*ds);
+            g.addColorStop(0,'rgba(255,255,255,.96)'); g.addColorStop(.62,'rgba(214,226,238,.9)'); g.addColorStop(1,'rgba(150,170,192,.05)');
+            ctx.fillStyle=g; ctx.beginPath(); ctx.arc(c.x+dx*rr,c.y+dy*rr*0.6,rr*ds,0,7); ctx.fill();
+          });
+          ctx.restore();
+        }});
+      }
+    }
+    return items;
+  }
+
+  function drawPhotonScene(nShown){
+    const sc=PH_SCEN[phIdx], st=phState[phIdx];
+    const W=phCv.clientWidth||900, H=Math.round(W*0.72);
+    const ctx=phCtx; ctx.clearRect(0,0,W,H);
+    const r=prand(3);
+    // deep-space backdrop
+    const bg=ctx.createRadialGradient(W*0.5,H*0.30,10,W*0.5,H*0.30,W*0.8);
+    bg.addColorStop(0,'rgba(30,45,66,.55)'); bg.addColorStop(1,'rgba(10,14,20,0)');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(230,235,240,.35)';
+    for(let i=0;i<48;i++){ const sx=r()*W, sy=r()*H*0.45; ctx.fillRect(sx,sy,1.1,1.1); }
+
+    // ---- ground plane ----
+    const gq=[[-BOX,-BOX,0],[BOX,-BOX,0],[BOX,BOX,0],[-BOX,BOX,0]];
+    const gp=gq.map(p=>proj(p,W,H));
+    const gg=ctx.createLinearGradient(0,Math.min(...gp.map(q=>q.y)),0,Math.max(...gp.map(q=>q.y)));
+    const GCOL={forest:['#1c2a1a','#0c150c'], water:['#123a5e','#081726'], snow:['#e8eff6','#93a8bd'], moon:['#8e8b85','#3a3833']};
+    const gc = sc.surf==='water' ? ['#14456f','#071726'] : GCOL[sc.surf];
+    gg.addColorStop(0,gc[0]); gg.addColorStop(1,gc[1]);
+    poly(ctx,gq,W,H); ctx.fillStyle=gg; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.lineWidth=1;
+    for(let i=-4;i<=4;i++){ const t=i/4*BOX;
+      let a=proj([t,-BOX,0],W,H), b=proj([t,BOX,0],W,H); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      a=proj([-BOX,t,0],W,H); b=proj([BOX,t,0],W,H); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    if(sc.surf==='water'){ ctx.strokeStyle='rgba(170,205,245,.30)';
+      for(let i=0;i<26;i++){ const x=(r()*2-1)*BOX, y=(r()*2-1)*BOX, c=proj([x,y,0],W,H), ww=0.09*c.f;
+        ctx.beginPath(); ctx.ellipse(c.x,c.y,ww,ww*0.22,0,0,Math.PI); ctx.stroke(); } }
+    if(sc.surf==='moon'){ for(let i=0;i<26;i++){ const x=(r()*2-1)*BOX, y=(r()*2-1)*BOX, c=proj([x,y,0],W,H), rr=(0.03+r()*0.07)*c.f;
+        ctx.fillStyle='rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(c.x,c.y,rr,rr*0.42,0,0,7); ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.13)'; ctx.beginPath(); ctx.ellipse(c.x,c.y-rr*0.08,rr,rr*0.42,0,0,7); ctx.stroke(); } }
+    if(sc.surf==='snow'){ ctx.fillStyle='rgba(255,255,255,.75)';
+      for(let i=0;i<70;i++){ const c=proj([(r()*2-1)*BOX,(r()*2-1)*BOX,0],W,H); ctx.fillRect(c.x,c.y,1.6,1.6); } }
+
+    // ---- atmosphere slab (top face, drawn before contents) ----
+    const hasAtm = sc.tau>0;
+    const topq=[[-BOX,-BOX,HS],[BOX,-BOX,HS],[BOX,BOX,HS],[-BOX,BOX,HS]];
+    if(hasAtm){
+      poly(ctx,topq,W,H); ctx.fillStyle='rgba(94,234,212,.055)'; ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.lineWidth=1;
+      [[-BOX,-BOX],[BOX,-BOX],[BOX,BOX],[-BOX,BOX]].forEach(([x,y])=>{ const a=proj([x,y,0],W,H), b=proj([x,y,HS],W,H); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); });
+    }
+
+    // ---- depth-sorted contents: scenery + photons ----
+    const items=surfaceItems(sc,W,H);
+    const geo=photonGeometry(sc, st.res).slice(0,nShown);
+    geo.forEach(g=>{
+      const mid=g.pts[Math.floor(g.pts.length/2)];
+      items.push({p:mid, draw(ctx){
+        const col=FATE_COL[g.fate];
+        ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round';
+        ctx.shadowColor=col; ctx.shadowBlur=7; ctx.strokeStyle=col; ctx.lineWidth=1.9; ctx.globalAlpha=.95;
+        ctx.beginPath(); g.pts.forEach((p,i)=>{ const q=proj(p,W,H); i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); }); ctx.stroke();
+        ctx.shadowBlur=0;
+        if(g.bounce){ const q=proj(g.bounce,W,H); ctx.fillStyle=col; ctx.beginPath(); ctx.arc(q.x,q.y,3.2,0,7); ctx.fill(); }
+        const last=g.pts[g.pts.length-1], prev=g.pts[g.pts.length-2]||last;
+        const L=proj(last,W,H), Pv=proj(prev,W,H);
+        if(g.fate==='absAtm'){ ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(L.x-4.5,L.y-4.5); ctx.lineTo(L.x+4.5,L.y+4.5); ctx.moveTo(L.x-4.5,L.y+4.5); ctx.lineTo(L.x+4.5,L.y-4.5); ctx.stroke(); }
+        else if(g.fate==='absSurf'){ ctx.fillStyle=col; ctx.beginPath(); ctx.arc(L.x,L.y,3.4,0,7); ctx.fill(); }
+        else { let dx=L.x-Pv.x, dy=L.y-Pv.y; const nn=Math.hypot(dx,dy)||1; dx/=nn; dy/=nn;
+          const ex=L.x+dx*30, ey=L.y+dy*30;
+          ctx.strokeStyle=col; ctx.lineWidth=1.9; ctx.globalAlpha=.75; ctx.beginPath(); ctx.moveTo(L.x,L.y); ctx.lineTo(ex,ey); ctx.stroke();
+          ctx.globalAlpha=1; ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(ex+dx*8,ey+dy*8); ctx.lineTo(ex-dy*4.5,ey+dx*4.5); ctx.lineTo(ex+dy*4.5,ey-dx*4.5); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+      }});
+    });
+    // ---- sun and satellite as depth-sorted 3-D objects ----
+    const th=sc.theta*Math.PI/180;
+    const u0=[Math.sin(th),0,-Math.cos(th)];
+    const L=Math.min(1.5, 0.95/Math.max(Math.sin(th),0.18), 1.15/Math.max(Math.cos(th),0.2));
+    const SUN=[-u0[0]*L, 0, -u0[2]*L];
+    const p1=[0,1,0], p2=[Math.cos(th),0,Math.sin(th)];
+    items.push({p:SUN, draw(ctx){
+      const c=proj(SUN,W,H);
+      // parallel incidence rays
+      ctx.strokeStyle='rgba(242,210,58,.55)'; ctx.lineWidth=1.4; ctx.setLineDash([6,5]);
+      [[-0.34,-0.2],[0.3,0.16],[0.05,-0.42],[-0.1,0.4]].forEach(([a,b])=>{
+        const o=[SUN[0]+p1[0]*a+p2[0]*b, SUN[1]+p1[1]*a+p2[1]*b, SUN[2]+p1[2]*a+p2[2]*b];
+        const e=[o[0]+u0[0]*1.15, o[1]+u0[1]*1.15, o[2]+u0[2]*1.15];
+        const A=proj(o,W,H), B2=proj(e,W,H);
+        ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B2.x,B2.y); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      const rr=Math.max(9,0.085*c.f);
+      const gl=ctx.createRadialGradient(c.x,c.y,rr*0.6,c.x,c.y,rr*3.1);
+      gl.addColorStop(0,'rgba(242,210,58,.55)'); gl.addColorStop(.45,'rgba(242,180,58,.18)'); gl.addColorStop(1,'rgba(242,210,58,0)');
+      ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(c.x,c.y,rr*3.1,0,7); ctx.fill();
+      const dk=ctx.createRadialGradient(c.x-rr*0.3,c.y-rr*0.3,rr*0.15,c.x,c.y,rr);
+      dk.addColorStop(0,'#fff8d4'); dk.addColorStop(.55,'#f7d84a'); dk.addColorStop(1,'#e8a52f');
+      ctx.fillStyle=dk; ctx.beginPath(); ctx.arc(c.x,c.y,rr,0,7); ctx.fill();
+      ctx.font="10.5px 'IBM Plex Mono',monospace"; ctx.fillStyle='#c9b45e'; ctx.textAlign='center';
+      ctx.fillText('sun · θ = '+sc.theta+'°'+(sc.tau>0?' · m = '+airmass(sc.theta).toFixed(2):''), Math.max(70,Math.min(W-70,c.x)), c.y-rr*2.0);
+    }});
+    const SAT=[0.66,-0.5,1.05];
+    items.push({p:SAT, draw(ctx){
+      const c=proj(SAT,W,H), s=Math.max(0.30,c.f*0.0016);
+      ctx.save(); ctx.translate(c.x,c.y); ctx.scale(s,s);
+      ctx.lineJoin='round'; ctx.lineCap='round';
+      ctx.strokeStyle='#5eead4'; ctx.fillStyle='rgba(18,23,31,.9)'; ctx.lineWidth=2.2;
+      // solar arrays
+      [-1,1].forEach(sgn=>{
+        ctx.beginPath(); ctx.rect(sgn>0?26:-70, -15, 44, 30); ctx.fill(); ctx.stroke();
+        ctx.lineWidth=1.1; ctx.strokeStyle='rgba(94,234,212,.55)';
+        for(let i=1;i<4;i++){ const x=(sgn>0?26:-70)+i*11; ctx.beginPath(); ctx.moveTo(x,-15); ctx.lineTo(x,15); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(sgn>0?26:-26,0); ctx.lineTo(sgn>0?-26:26,0); ctx.stroke();
+        ctx.lineWidth=2.2; ctx.strokeStyle='#5eead4';
+      });
+      // body
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(-24,-17,48,34,5); else ctx.rect(-24,-17,48,34);
+      ctx.fillStyle='rgba(230,235,240,.14)'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-24,-4); ctx.lineTo(24,-4); ctx.lineWidth=1.1; ctx.strokeStyle='rgba(94,234,212,.5)'; ctx.stroke();
+      // nadir-pointing dish
+      ctx.lineWidth=2.2; ctx.strokeStyle='#5eead4';
+      ctx.beginPath(); ctx.moveTo(0,17); ctx.lineTo(0,26); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0,30,13,7,0,Math.PI,0,true); ctx.fillStyle='rgba(94,234,212,.16)'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,-17); ctx.lineTo(0,-27); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,-30,2.6,0,7); ctx.fillStyle='#5eead4'; ctx.fill();
+      ctx.restore();
+      ctx.font="10.5px 'IBM Plex Mono',monospace"; ctx.fillStyle='#8b97a5'; ctx.textAlign='center';
+      ctx.fillText('satellite', Math.max(50,Math.min(W-50,c.x)), c.y-40*s-6);
+    }});
+    items.sort((a,b)=>proj(b.p,W,H).d-proj(a.p,W,H).d);
+    items.forEach(it=>it.draw(ctx));
+
+    // ---- slab outline on top ----
+    if(hasAtm){ poly(ctx,topq,W,H); ctx.strokeStyle='rgba(94,234,212,.34)'; ctx.lineWidth=1.3; ctx.setLineDash([6,5]); ctx.stroke(); ctx.setLineDash([]); }
+    else { poly(ctx,topq,W,H); ctx.strokeStyle='rgba(139,151,165,.28)'; ctx.setLineDash([3,7]); ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]); }
+
+    // labels
+    ctx.textAlign='left'; ctx.fillStyle='#8b97a5';
+    ctx.fillText(hasAtm? 'top of atmosphere · τ = '+sc.tau.toFixed(2)+(sc.cloudFrac?' + cloud τ '+sc.tauCloud:'')+' · ω₀ = '+sc.omega0 : 'no atmosphere · τ = 0', 12, 18);
+    ctx.fillStyle= (sc.surf==='snow'||sc.surf==='moon') ? '#c9d3dd' : '#c9d3dd';
+    ctx.textAlign='right';
+    ctx.fillText({forest:'forest',water:'deep water',snow:'fresh snow',moon:'lunar regolith'}[sc.surf]+' · R = '+sc.R.toFixed(2), W-12, H-10);
+    ctx.textAlign='left'; ctx.fillStyle='rgba(90,101,114,.9)'; ctx.fillText('drag to rotate', 12, H-10);
+  }
+
+  // ---------- scenario flow ----------
+  function phDots(){
+    const box=$('phDots'); box.innerHTML='';
+    PH_SCEN.forEach((s,i)=>{ const b=document.createElement('button'); b.className='dot-s'; b.type='button';
+      b.setAttribute('aria-current', i===phIdx?'true':'false'); b.dataset.done=phState[i].run?'1':'0';
+      b.title=(i+1)+'. '+s.title; b.setAttribute('aria-label','Scenario '+(i+1)+': '+s.title);
+      b.addEventListener('click',()=>phGo(i)); box.appendChild(b); });
+  }
+  function phGo(i){ if(phAnim) cancelAnimationFrame(phAnim); phIdx=Math.max(0,Math.min(PH_N-1,i)); phLoad(); }
+  function phLoad(){
+    const sc=PH_SCEN[phIdx], st=phState[phIdx];
+    $('phRoundLbl').textContent='Scenario '+(phIdx+1)+' of '+PH_N;
+    $('phRoundTitle').textContent=sc.title; $('phRoundDesc').innerHTML=sc.desc;
+    $('phProg').style.width=(phState.filter(s=>s.run).length/PH_N*100)+'%';
+    $('phPrev').disabled = phIdx===0; $('phFwd').disabled = phIdx===PH_N-1;
+    $('phParams').innerHTML=`<span class="param">R <b>${sc.R}</b></span><span class="param">θ <b>${sc.theta}°</b></span>`
+      +(sc.tau>0?`<span class="param">m <b>${airmass(sc.theta).toFixed(2)}</b></span><span class="param">τ <b>${sc.tau}</b></span><span class="param">ω₀ <b>${sc.omega0}</b></span>`:`<span class="param">τ <b>0</b></span>`)
+      +(sc.cloudFrac?`<span class="param">cloud cover <b>${Math.round(sc.cloudFrac*100)}%</b></span>`:'')
+      +(sc.change!=='baseline'?`<span class="param" style="border-color:var(--accent);color:var(--accent)">changed: ${sc.change}</span>`:'');
+    $('bet1').value=st.bet1; $('bet2').value=st.bet2; $('bet1v').textContent=st.bet1+'%'; $('bet2v').textContent=st.bet2+'%';
+    phDots();
+    if(st.run){ $('phBets').classList.add('hidden'); phShowResult(); st.shown=PH_DRAW; }
+    else { $('phBets').classList.remove('hidden'); $('phResult').classList.add('hidden'); $('photonStatus').textContent='Waiting for your bet'; st.shown=0; }
+    $('phNext').textContent = phIdx<PH_N-1 ? 'Next scenario' : 'Go to Round 2';
+    drawPhotonScene(st.shown);
+  }
+  $('phPrev').addEventListener('click',()=>phGo(phIdx-1));
+  $('phFwd').addEventListener('click',()=>phGo(phIdx+1));
+  $('bet1').addEventListener('input',()=>{ phState[phIdx].bet1=+$('bet1').value; $('bet1v').textContent=$('bet1').value+'%'; });
+  $('bet2').addEventListener('input',()=>{ phState[phIdx].bet2=+$('bet2').value; $('bet2v').textContent=$('bet2').value+'%'; });
+  $('phRun').addEventListener('click',()=>{
+    const st=phState[phIdx]; if(st.run) return;
+    const sc=PH_SCEN[phIdx];
+    st.res=monteCarlo({tau:sc.tau,omega0:sc.omega0,fR:sc.fR,g:sc.g,albedo:sc.R,theta_s:sc.theta,cloudFrac:sc.cloudFrac,tauCloud:sc.tauCloud,N:PH_NPH,coneDeg:PH_CONE,keepPaths:PH_DRAW});
+    st.run=true; $('photonStatus').textContent='Running…'; $('phBets').classList.add('hidden'); phDots();
+    const t0=performance.now();
+    const step=t=>{ st.shown=Math.min(PH_DRAW, Math.floor((t-t0)/150)); drawPhotonScene(st.shown); if(st.shown<PH_DRAW) phAnim=requestAnimationFrame(step); else phScore(); };
+    phAnim=requestAnimationFrame(step);
+  });
+  function phScore(){
+    const st=phState[phIdx], n=phNadir(st.res,PH_SCEN[phIdx]);
+    const e1=Math.abs(st.bet1/100-n.rho)*100, e2=Math.abs(st.bet2/100-n.path)*100;
+    const cr=e=>Math.max(0,Math.min(1,(PH_ZERO-e)/(PH_ZERO-PH_TOL)));
+    st.p1=PH_MAX/2*cr(e1); st.p2=PH_MAX/2*cr(e2); st.pts=st.p1+st.p2;
+    S.photon=Math.round(phState.reduce((a,s)=>a+s.pts,0)); updateScore();
+    $('phProg').style.width=(phState.filter(s=>s.run).length/PH_N*100)+'%';
+    phShowResult();
+  }
+  function phShowResult(){
+    const sc=PH_SCEN[phIdx], st=phState[phIdx], r=st.res; if(!r) return;
+    const n=phNadir(r,sc);
+    const hemi=r.toSpace_direct+r.toSpace_diffuseDown+r.toSpace_scatUp+r.toSpace_path;
+    $('t1you').textContent=st.bet1+'%'; $('t1true').textContent=fmtPct(n.rho);
+    $('t2you').textContent=st.bet2+'%'; $('t2true').textContent=fmtPct(n.path);
+    const m=airmass(sc.theta), beer=sc.tau>0?Math.exp(-sc.tau*m):1;
+    $('roBeer').textContent=fmtPct(beer); $('roBeerMC').textContent=fmtPct(r.reachedSurfaceDirect);
+    $('roDiffuse').textContent=fmtPct(r.reachedSurfaceDiffuse); $('roTphi').textContent=fmtPct(Math.exp(-sc.tau));
+    $('roLsat').innerHTML=(n.rho/Math.PI).toFixed(3)+' sr<sup>−1</sup>';
+    $('roHemi').textContent=fmtPct(hemi);
+    const terms=[['direct','(R/π)·T<sub>φ</sub>·T<sub>θ</sub>·E<sub>o</sub>cos θ',n.direct],['diffuse','(R/π)·T<sub>φ</sub>·E<sub>D</sub>',n.diffuse],['path','L<sub>path</sub>',n.path]];
+    $('phTerms').innerHTML=terms.map(([k,lbl,v])=>`<div class="term"><span class="tm-${k}">${lbl}</span><div class="tr"><i style="background:${FATE_COL[k==='diffuse'?'diffuseDown':k]};width:${v*100}%"></i></div><b>${Math.round(v*100)}%</b></div>`).join('');
+    const msgs=[
+      'With no atmosphere only the first term exists. The surface sends back R = 12% of the photons, spread over the whole sky — that is the "all directions" readout. A satellite looking straight down catches only the radiance in its own direction: for a Lambertian surface that is L<sub>sat</sub> = (R/π)·E<sub>o</sub>cos θ, i.e. '+(n.rho/Math.PI).toFixed(3)+' of E<sub>o</sub>cos θ per steradian. Multiplying by π/(E<sub>o</sub>cos θ) turns that radiance back into apparent reflectance ρ* = R = 12%. With no atmosphere ρ* is the true surface reflectance; everything after this is about why they stop being equal.',
+      'A thin atmosphere: T<sub>θ</sub> and T<sub>φ</sub> stay near 1, so the direct term still dominates L<sub>sat</sub> and L<sub>path</sub> is a modest slice. Note ρ* is already higher than the forest\'s own R — the atmosphere is adding light.',
+      'Quadrupling τ cut T<sub>θ</sub> from 0.84 to 0.50 — Beer\'s law is exponential — but much of the scattered light still reaches the ground as E<sub>D</sub>, and L<sub>path</sub> grows because there is more scattering above the pixel.',
+      'Same τ, but m ≈ '+m.toFixed(1)+' stretches the path: T<sub>θ</sub> = e<sup>−τm</sup> collapses to '+fmtPct(beer)+'. The direct term almost disappears and L<sub>path</sub> takes over. This is why sensors prefer high sun, and why every correction needs the solar zenith angle.',
+      'Cloud droplets scatter almost without absorbing (ω₀ ≈ 1), so cloudy columns send much of the light back to space as L<sub>path</sub> while still delivering a large diffuse E<sub>D</sub> to the ground. Note how the Beer\'s-law T<sub>θ</sub> for the clear air no longer matches the Monte Carlo count — half the photons crossed a cloud instead.',
+      'With R = 0.03 both surface terms nearly vanish, so most of what the satellite records is L<sub>path</sub>. Read the value over a dark pixel and you have measured L<sub>path</sub> — the dark-target method.',
+      'A bright surface makes both surface terms large, so L<sub>path</sub> becomes a small share. Light reflected upward can also be scattered back down and reflected again — the surface and the atmosphere illuminate each other.'
+    ];
+    const pts=Math.round(st.pts), p1=Math.round(st.p1||0), p2=Math.round(st.p2||0);
+    $('phFeedback').className='feedback '+(st.pts>=PH_MAX*0.6?'good':'bad');
+    $('phFeedback').innerHTML=`<div class="pts">+${pts} points (${p1} + ${p2}, full marks within ${PH_TOL} points)</div>${msgs[phIdx]}`;
+    $('phResult').classList.remove('hidden');
+    $('photonStatus').textContent=(PH_NPH/1000)+'k photons · ρ* '+fmtPct(n.rho)+' at nadir · '+fmtPct(hemi)+' to space in all directions · '+fmtPct(r.absAtm)+' absorbed in air';
+  }
+  $('phNext').addEventListener('click',()=>{ if(phIdx<PH_N-1) phGo(phIdx+1); else showLevel('gauntlet'); });
+  function phResetAll(){ phState.forEach(s=>{ s.bet1=30; s.bet2=30; s.run=false; s.res=null; s.pts=0; s.shown=0; }); S.photon=0; phIdx=0; }
+  $('photonReset').addEventListener('click',()=>{ phResetAll(); updateScore(); phLoad(); });
+
+  // ======================= ROUND 2: SCATTERING GAUNTLET =======================
+  const PARTICLES={ air:{n:'an air molecule',r:1e-4,rl:'r ≈ 0.1 nm'}, aitken:{n:'an Aitken nucleus',r:0.01,rl:'r ≈ 10 nm'}, smoke:{n:'a smoke particle',r:0.3,rl:'r ≈ 0.3 µm'}, smoke1:{n:'a smoke particle',r:1,rl:'r ≈ 1 µm'}, cloud:{n:'a cloud droplet',r:10,rl:'r ≈ 10 µm'}, rain:{n:'a raindrop',r:1000,rl:'r ≈ 1 mm'}, hail:{n:'a hailstone',r:1e4,rl:'r ≈ 1 cm'} };
+  const WAVES={ blue:{n:'blue light',l:0.47,ll:'470 nm'}, red:{n:'red light',l:0.64,ll:'640 nm'}, nir:{n:'near-infrared light',l:0.85,ll:'850 nm'}, tir:{n:'thermal infrared',l:10,ll:'10 µm'}, radar:{n:'a weather-radar wave',l:1e5,ll:'10 cm'}, xband:{n:'an X-band radar wave',l:3e4,ll:'3 cm'}, vis:{n:'visible light',l:0.55,ll:'550 nm'} };
+  const REG_LBL={negligible:'Negligible', rayleigh:'Rayleigh', mie:'Mie', geometric:'Geometric optics'};
+  const REG_OPTS=['rayleigh','mie','geometric','negligible'];
+  const BANK={
+    regime:[ ['air','blue'],['smoke','red'],['cloud','nir'],['rain','radar'],['hail','vis'],['air','tir'],['aitken','blue'],['smoke1','tir'],['cloud','xband'] ],
+    ratio:[
+      {q:'Air molecules: how many times more efficiently is <span class="hl">blue (470 nm)</span> scattered than <span class="hl">red (640 nm)</span>?', ans:Math.pow(640/470,4), tol:0.25, unit:'×', exp:'Rayleigh: K ∝ λ⁻⁴, so K(blue)/K(red) = (640/470)⁴ = 3.44. Blue is scattered about three and a half times as strongly — that is the blue sky.'},
+      {q:'Air molecules: how many times more efficiently is <span class="hl">UV (350 nm)</span> scattered than <span class="hl">red (700 nm)</span>?', ans:16, tol:1.5, unit:'×', exp:'(700/350)⁴ = 2⁴ = 16. Halve the wavelength and Rayleigh scattering grows sixteen-fold.'},
+      {q:'<span class="hl">Smoke particles (r ≈ 1 µm)</span>: roughly how many times more efficiently is red (640 nm) scattered than green (500 nm)?', ans:1, tol:0.3, unit:'×', exp:'With x ≈ 10 we are well into the Mie regime, where scattering depends only weakly on wavelength. The ratio is close to 1 — particles this coarse look grey-white, not blue. Fresh smoke is mostly finer (r ≈ 0.1–0.3 µm, x ≈ 1–3) and still scatters blue noticeably more than red.'},
+      {q:'Air molecules: how many times more efficiently is <span class="hl">green (550 nm)</span> scattered than <span class="hl">near-infrared (850 nm)</span>?', ans:Math.pow(850/550,4), tol:0.5, unit:'×', exp:'(850/550)⁴ = 5.7. Rayleigh haze fades fast into the NIR, which is one reason NIR bands look crisper than blue bands.'}
+    ],
+    scenario:[
+      {q:'Why is the sky <span class="hl">blue</span> at midday?', opts:['Air molecules scatter short wavelengths far more strongly (∝ λ⁻⁴), sending blue light sideways into your eye','The atmosphere absorbs red light and transmits blue','Water vapour in the air is blue','The ocean reflects blue light up onto the sky'], ans:0, exp:'Rayleigh scattering by molecules is ∝ λ⁻⁴. Blue is scattered out of the direct beam and toward you from every direction; the sun itself looks slightly yellow because that blue was removed.'},
+      {q:'Why does the <span class="hl">setting sun</span> look red?', opts:['The sun is cooler in the evening','Its light travels through many more airmasses (large sec θ), so Rayleigh scattering strips the blue from the direct beam','Dust is always thicker at sunset','The eye is more sensitive to red in dim light'], ans:1, exp:'Beer\'s law: I = I∞ e^(−τ sec θ). Near the horizon the path is ~38 times longer than overhead, and because τ is largest in the blue, the surviving beam is red.'},
+      {q:'Why are <span class="hl">clouds white</span>?', opts:['Water is white','Droplets (~10 µm) are much larger than visible wavelengths, so Mie/geometric scattering is nearly wavelength-independent','Clouds emit visible light','Ice crystals fluoresce'], ans:1, exp:'x = 2πr/λ ≈ 100: all colours are scattered about equally, so scattered sunlight stays white.'},
+      {q:'Why is the Moon <span class="hl">red</span> during a total lunar eclipse?', opts:['The Moon glows from its own heat','Earth\'s shadow is intrinsically red','Sunlight refracted through Earth\'s limb has crossed the atmosphere edge-on — roughly twice the horizon path, some 70+ airmasses — and Rayleigh scattering has removed the blue','Mars reflects light onto the Moon'], ans:2, exp:'The Moon is lit by every sunrise and sunset on Earth at once. A dusty stratosphere after a volcanic eruption makes the eclipse darker still — Beer\'s law again.'},
+      {q:'Distant ridges on the Blue Ridge Parkway look <span class="hl">blue</span>. Why?', opts:['The forests there are bluish','Light scattered into your line of sight by air and fine aerosol is bluish, and it accumulates with distance','Water vapour condenses into a blue film','The mountains are lit by the sky, not the sun'], ans:1, exp:'That added blue is path radiance seen sideways. In a satellite image the same effect makes the blue band look milky — which is why atmospheric correction starts with the short wavelengths.'},
+      {q:'A Landsat <span class="hl">blue band</span> looks hazy and low in contrast while the NIR band looks crisp. Why?', opts:['The blue detector is lower quality','Path radiance L_path is largest at short wavelengths because scattering is strongest there','Vegetation is brighter in blue','Blue light cannot penetrate clouds'], ans:1, exp:'Scattered-in light (L_path) is added to every blue pixel, lifting the dark ones and flattening contrast. In the NIR, τ is small, so little is added.'}
+    ],
+    beer:[
+      {q:'Optical depth τ = 0.30 and the sun sits at θ = 60°. What fraction of the direct beam reaches the ground?', ans:Math.exp(-0.6), tol:0.03, unit:'', exp:'I/I∞ = e^(−τ sec θ) = e^(−0.3 × 2) = e^(−0.6) = 0.55.'},
+      {q:'Rayleigh optical depth at 470 nm is about 0.19 (sea level). With the sun overhead, what fraction of blue light arrives unscattered?', ans:Math.exp(-0.19), tol:0.03, unit:'', exp:'e^(−0.19) = 0.83. Even a perfectly clean atmosphere removes 17% of the blue from the direct beam.'},
+      {q:'τ = 0.5 vertically. With the sun at 70° (sec 70° ≈ 2.9), what fraction of its overhead value does the direct beam keep?', ans:Math.exp(-0.5*2.924)/Math.exp(-0.5), tol:0.08, unit:'×', exp:'e^(−0.5×2.92) / e^(−0.5) = e^(−0.96) ≈ 0.38. Same air, longer path, less than half the light.'}
+    ]
+  };
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function buildQuiz(){
+    const qs=[];
+    shuffle(BANK.regime.slice()).slice(0,4).forEach(([pk,wk])=>{
+      const P=PARTICLES[pk], W=WAVES[wk]; const x=sizeParam(P.r,W.l); const reg=regime(x);
+      qs.push({type:'regime', q:`<span class="hl">${W.n.charAt(0).toUpperCase()+W.n.slice(1)} (${W.ll})</span> meets <span class="hl">${P.n} (${P.rl})</span>. Which scattering regime?`, opts:REG_OPTS.map(k=>REG_LBL[k]), ans:REG_OPTS.indexOf(reg), x, lbl:P.n+' + '+W.n, exp:regExp(P,W,x,reg)});
+    });
+    shuffle(BANK.ratio.slice()).slice(0,2).forEach(o=>qs.push(Object.assign({type:'ratio'},o)));
+    shuffle(BANK.scenario.slice()).slice(0,3).forEach(o=>qs.push(Object.assign({type:'scenario'},o)));
+    shuffle(BANK.beer.slice()).slice(0,1).forEach(o=>qs.push(Object.assign({type:'beer'},o)));
+    return shuffle(qs);
+  }
+  function fmtX(x){ if(x>=100) return x.toExponential(1).replace('e+','×10^'); if(x>=0.01) return x.toPrecision(2); return x.toExponential(1).replace('e-','×10^−'); }
+  function regExp(P,W,x,reg){
+    const s=`x = 2π·r/λ = ${fmtX(x)}. `;
+    if(reg==='rayleigh') return s+'Particle far smaller than the wavelength: Rayleigh, with efficiency ∝ λ⁻⁴'+(x<0.01?' (weak in absolute terms, but it adds up over a whole atmosphere)':'')+'.';
+    if(reg==='mie') return s+'Particle comparable to the wavelength: Mie scattering — strongly forward-peaked and only weakly colour-dependent.';
+    if(reg==='geometric') return s+'Particle enormously larger than the wavelength: geometric optics (reflection and refraction), no colour preference.';
+    return s+'Particle so much smaller than the wavelength that scattering is negligible — the atmosphere is essentially transparent here (which is why radar sees rain, not air).';
+  }
+  let gQs=[], gIdx=0, gScore=0, gStreak=0, gAnswered=false, gCurrentX=null, gCurrentLbl='';
+  function gStart(){ gQs=buildQuiz(); gIdx=0; gScore=0; gStreak=0; S.gauntlet=0; updateScore(); gLoad(); }
+  function gLoad(){
+    const q=gQs[gIdx]; gAnswered=false;
+    $('gCount').textContent='Question '+(gIdx+1)+' of 10';
+    $('gType').textContent={regime:'Scattering regime',ratio:'Rayleigh ratio · type a number',scenario:'Explain the sky',beer:'Beer\'s law · type a number'}[q.type];
+    $('gProg').style.width=(gIdx/10*100)+'%';
+    $('gQ').innerHTML=q.q;
+    $('gFeedback').className='hidden'; $('gFeedback').innerHTML=''; $('gNext').classList.add('hidden');
+    const A=$('gAnswer'); A.innerHTML='';
+    if(q.opts){
+      const box=document.createElement('div'); box.className='opts';
+      q.opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='opt'; b.innerHTML=`<span class="key">${'ABCD'[i]}</span><span>${o}</span>`; b.addEventListener('click',()=>gAnswerMC(i)); box.appendChild(b); });
+      A.appendChild(box);
+    } else {
+      A.innerHTML=`<div class="numin"><input type="number" step="any" id="gNum" placeholder="your estimate" aria-label="Your numeric answer"><span style="font-family:var(--font-mono);color:var(--text-dim)">${q.unit}</span><button class="btn" id="gSubmit">Submit</button></div>`;
+      $('gSubmit').addEventListener('click',gAnswerNum); $('gNum').addEventListener('keydown',e=>{ if(e.key==='Enter') gAnswerNum(); });
+      setTimeout(()=>{ const n=$('gNum'); if(n) n.focus(); },50);
+    }
+    gCurrentX = q.type==='regime' ? null : null; gCurrentLbl='';
+    drawRegime(null,'');
+  }
+  function gFinish(pts, good, html){
+    gAnswered=true;
+    gScore+=pts; S.gauntlet=Math.min(100,gScore); updateScore();
+    gStreak = pts>=10 ? gStreak+1 : 0; $('gStreak').textContent=gStreak+(gStreak>=3?' 🔥':'');
+    const fb=$('gFeedback'); fb.className='feedback '+(good?'good':'bad'); fb.innerHTML=`<div class="pts">+${pts} points</div>${html}`;
+    $('gNext').classList.remove('hidden'); $('gNext').textContent = gIdx<9 ? 'Next question' : 'Go to Round 3';
+    const q=gQs[gIdx]; if(q.type==='regime'){ gCurrentX=q.x; gCurrentLbl=q.lbl; drawRegime(q.x,q.lbl); }
+  }
+  function gAnswerMC(i){
+    if(gAnswered) return; const q=gQs[gIdx];
+    [...document.querySelectorAll('#gAnswer .opt')].forEach((b,k)=>{ b.disabled=true; if(k===q.ans) b.classList.add('correct'); else if(k===i) b.classList.add('wrong'); });
+    gFinish(i===q.ans?10:0, i===q.ans, q.exp);
+  }
+  function gAnswerNum(){
+    if(gAnswered) return; const q=gQs[gIdx]; const v=parseFloat($('gNum').value);
+    if(isNaN(v)) { $('gNum').focus(); return; }
+    const rel=Math.abs(v-q.ans)/Math.abs(q.ans); const pts=Math.round(10*Math.max(0,Math.min(1,(0.60-rel)/(0.60-0.25)))); // full within 25%, zero at 60%
+    $('gNum').disabled=true; $('gSubmit').disabled=true;
+    gFinish(pts, pts>=7, `<b>Answer: ${q.ans<10?q.ans.toFixed(2):q.ans.toFixed(1)}${q.unit}</b> — you said ${v}${q.unit} (${(rel*100).toFixed(0)}% off; full marks within 25%). ${q.exp}`);
+  }
+  $('gNext').addEventListener('click',()=>{ if(gIdx<9){ gIdx++; gLoad(); } else { showLevel('haze'); } });
+  $('gReset').addEventListener('click',gStart);
+
+  // regime number line
+  const rgCv=$('regimeCanvas'), rgCtx=rgCv.getContext('2d');
+  function drawRegime(x,lbl){
+    const w=rgCv.clientWidth||520, h=Math.round(w*0.5);
+    const dpr=Math.min(window.devicePixelRatio||1,2); rgCv.width=w*dpr; rgCv.height=h*dpr; rgCv.style.height=h+'px'; rgCtx.setTransform(dpr,0,0,dpr,0,0);
+    const ctx=rgCtx; ctx.clearRect(0,0,w,h);
+    const L=-9, R=6, padL=18, padR=18, y=h*0.5, bw=w-padL-padR;
+    const X=v=>padL+(Math.log10(v)-L)/(R-L)*bw;
+    const bands=[['negligible',1e-9,1e-4,'rgba(90,101,114,.25)','Negligible'],['rayleigh',1e-4,0.2,'rgba(127,184,255,.28)','Rayleigh'],['mie',0.2,2000,'rgba(245,161,90,.28)','Mie'],['geometric',2000,1e6,'rgba(230,235,240,.22)','Geometric']];
+    bands.forEach(([k,a,b,c,n])=>{ ctx.fillStyle=c; ctx.fillRect(X(a),y-22,X(b)-X(a),44); ctx.fillStyle='#e6ebf0'; ctx.font="10.5px 'IBM Plex Mono',monospace"; ctx.textAlign='center'; ctx.fillText(n,(X(a)+X(b))/2,y+4); });
+    ctx.fillStyle='#5a6572'; ctx.font="9.5px 'IBM Plex Mono',monospace";
+    for(let e=L;e<=R;e+=3){ const px=X(Math.pow(10,e)); ctx.fillText('10^'+e, px, y+40); ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(px,y+22); ctx.lineTo(px,y+28); ctx.stroke(); }
+    ctx.fillStyle='#8b97a5'; ctx.textAlign='center'; ctx.fillText('size parameter x = 2πr / λ', w/2, y+58);
+    ctx.textAlign='left'; ctx.fillText('x = 0.2', X(0.2)+4, y-30); ctx.fillText('x = 2000', X(2000)+4, y-30); ctx.fillText('x = 10⁻⁴', X(1e-4)+4, y-30);
+    if(x!=null){
+      const px=Math.max(padL,Math.min(w-padR,X(x)));
+      ctx.strokeStyle='#5eead4'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(px,y-40); ctx.lineTo(px,y+30); ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(px,y,5,0,7); ctx.fill(); ctx.strokeStyle='#5eead4'; ctx.beginPath(); ctx.arc(px,y,5,0,7); ctx.stroke();
+      ctx.fillStyle='#5eead4'; ctx.font="11px 'IBM Plex Mono',monospace"; ctx.textAlign=px>w*0.6?'right':'left'; ctx.fillText(lbl+'  x = '+fmtX(x), px+(px>w*0.6?-9:9), y-48);
+    } else { ctx.fillStyle='#5a6572'; ctx.font="11px 'IBM Plex Mono',monospace"; ctx.textAlign='center'; ctx.fillText('answer a regime question to place it here', w/2, y-48); }
+  }
+
+  // ======================= ROUND 3: ATMOSPHERIC CORRECTION =======================
+  // A synthetic scene is pushed to the top of atmosphere with
+  //   rho* = rho · T_theta·T_phi + rho_path ,   rho_path = c·tau(lambda)
+  // and the student recovers rho by dark-object subtraction.
+  const IMW=180, IMH=120, NPIX=IMW*IMH;
+  const HZ_BANDS=[['Blue',0.48],['Green',0.56],['Red',0.655],['NIR',0.865]];
+  const HZ_SPEC={ water:[0.030,0.042,0.026,0.012], forest:[0.021,0.043,0.022,0.352],
+                  grass:[0.043,0.075,0.052,0.425], soil:[0.104,0.146,0.192,0.263],
+                  urban:[0.118,0.132,0.145,0.172], sand:[0.215,0.281,0.330,0.379] };
+  const HZ_CLASSES=['water','forest','grass','soil','urban','sand'];
+  const HZ_THETA=45, HZ_AOD=0.02, HZ_ALPHA=1.3, HZ_PATH_BLUE=0.085;
+  const HZ_TAU=HZ_BANDS.map(([n,l])=>tauRayleigh(l)+tauAerosol(l,HZ_AOD,HZ_ALPHA));
+  const HZ_M=airmass(HZ_THETA);
+  const HZ_T=HZ_TAU.map(t=>Math.exp(-t*HZ_M)*Math.exp(-t));
+  const HZ_C=HZ_PATH_BLUE/HZ_TAU[0];
+  const HZ_PATH=HZ_TAU.map(t=>HZ_C*t);
+  const POWERS=[0,1,2,4];
+
+  let hzScene=null, hzStep=0, hzView='rgb';
+  const hzState={pick:null, pickPts:0, offset:0.085, offPts:0, power:null, powPts:0, q4:null, q4Pts:0};
+
+  function hzNoise(seed,cells){
+    const r=prand(seed), g=[];
+    for(let j=0;j<=cells;j++){ const row=[]; for(let i=0;i<=cells;i++) row.push(r()); g.push(row); }
+    const sm=t=>t*t*(3-2*t);
+    const wrap=t=>{ t=t%1; return t<0?t+1:t; };
+    return (u,v)=>{ const x=wrap(u)*cells*(1-1e-9), y=wrap(v)*cells*(1-1e-9);
+      const i=Math.floor(x), j=Math.floor(y), fx=sm(x-i), fy=sm(y-j);
+      const a=g[j][i], b=g[j][i+1], c=g[j+1][i], d=g[j+1][i+1];
+      return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy; };
+  }
+  function buildScene(){
+    const cls=new Uint8Array(NPIX), rho=new Float32Array(NPIX*4), toa=new Float32Array(NPIX*4);
+    const nA=hzNoise(11,5), nB=hzNoise(29,8), nC=hzNoise(47,4), r=prand(83);
+    for(let y=0;y<IMH;y++) for(let x=0;x<IMW;x++){
+      const u=x/IMW, v=y/IMH, k=y*IMW+x;
+      let c;
+      const lake=Math.hypot((u-0.26)/0.17,(v-0.66)/0.115)+0.35*nB(u,v)-0.18;
+      const river=Math.abs(v-(0.30+0.13*Math.sin(u*7.2)+0.05*nA(u,v)));
+      if(lake<1 || river<0.022) c=0;                                  // water
+      else if(u>0.60 && u<0.94 && v>0.06 && v<0.36 && nB(u*2,v*2)>0.40) c=4;  // urban
+      else if(nA(u,v)>0.64) c=3;                                      // bare soil
+      else if(nA(u,v)<0.20 && nC(u,v)>0.55) c=5;                      // bright sand
+      else c = nC(u,v)>0.48 ? 1 : 2;                                  // forest / grass
+      cls[k]=c;
+      const sp=HZ_SPEC[HZ_CLASSES[c]], j=1+0.13*(r()-0.5)+0.10*(nB(u*3,v*3)-0.5);
+      for(let b=0;b<4;b++){
+        const rr=Math.max(0.002, sp[b]*j);
+        rho[k*4+b]=rr;
+        toa[k*4+b]=rr*HZ_T[b]+HZ_PATH[b];
+      }
+    }
+    return {cls,rho,toa};
+  }
+  function hzPathEst(){ const p=hzState.power==null?0:POWERS[hzState.power];
+    return HZ_BANDS.map(([n,l])=>hzState.offset*Math.pow(l/0.48,-p)); }
+  function hzCorrected(k,b){ const est=hzPathEstCache[b];
+    return Math.max(0,Math.min(1,(hzScene.toa[k*4+b]-est)/HZ_T[b])); }
+  let hzPathEstCache=[0,0,0,0];
+
+  function stretch(v){ return Math.max(0,Math.min(255, Math.round(255*Math.pow(Math.max(0,v)/0.34,1/1.7)))); }
+  function ndviCol(n){
+    const t=Math.max(0,Math.min(1,(n+0.25)/1.15));
+    if(t<0.35){ const s=t/0.35; return [Math.round(28+90*s), Math.round(56+70*s), Math.round(120-30*s)]; }
+    const s=(t-0.35)/0.65; return [Math.round(118-70*s), Math.round(126+110*s), Math.round(90-50*s)];
+  }
+  function paintImage(cv, corrected){
+    const ctx=cv.getContext('2d');
+    const off=document.createElement('canvas'); off.width=IMW; off.height=IMH;
+    const octx=off.getContext('2d'); const img=octx.createImageData(IMW,IMH);
+    if(!img||!img.data) return;
+    const d=img.data;
+    for(let k=0;k<NPIX;k++){
+      let R,G,B;
+      const get=b=> corrected ? hzCorrected(k,b) : hzScene.toa[k*4+b];
+      if(hzView==='ndvi'){ const nir=get(3), red=get(2); const n=(nir+red)>0?(nir-red)/(nir+red):0; [R,G,B]=ndviCol(n); }
+      else { R=stretch(get(2)); G=stretch(get(1)); B=stretch(get(0)); }
+      d[k*4]=R; d[k*4+1]=G; d[k*4+2]=B; d[k*4+3]=255;
+    }
+    octx.putImageData(img,0,0);
+    const w=cv.clientWidth||540, h=Math.round(w*IMH/IMW);
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=IMW*2; cv.height=IMH*2; cv.style.height=h+'px';
+    ctx.imageSmoothingEnabled=false; ctx.clearRect(0,0,IMW*2,IMH*2); ctx.drawImage(off,0,0,IMW*2,IMH*2);
+    if(!corrected && hzState.pick){
+      const px=hzState.pick[0]*2, py=hzState.pick[1]*2;
+      ctx.strokeStyle='#5eead4'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(px,py,9,0,7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px-15,py); ctx.lineTo(px-11,py); ctx.moveTo(px+11,py); ctx.lineTo(px+15,py);
+      ctx.moveTo(px,py-15); ctx.lineTo(px,py-11); ctx.moveTo(px,py+11); ctx.lineTo(px,py+15); ctx.stroke();
+    }
+  }
+  function drawHist(){
+    const cv=$('hzHist'), ctx=cv.getContext('2d');
+    const w=cv.clientWidth||900, h=Math.round(w*0.22);
+    const dpr=Math.min(window.devicePixelRatio||1,2); cv.width=w*dpr; cv.height=h*dpr; cv.style.height=h+'px'; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    const padL=44,padR=16,padT=12,padB=30, pw=w-padL-padR, ph=h-padT-padB;
+    const NB=70, lo=0, hi=0.45, bins=new Float64Array(NB);
+    let dark=1;
+    for(let k=0;k<NPIX;k++){ const v=hzScene.toa[k*4]; if(v<dark) dark=v;
+      const i=Math.max(0,Math.min(NB-1,Math.floor((v-lo)/(hi-lo)*NB))); bins[i]++; }
+    const mx=Math.max(...bins);
+    const X=v=>padL+(v-lo)/(hi-lo)*pw;
+    for(let i=0;i<NB;i++){ const x=X(lo+(i+0.5)/NB*(hi-lo)), bh=bins[i]/mx*ph;
+      ctx.fillStyle= i<Math.floor((0.12-lo)/(hi-lo)*NB) ? 'rgba(127,184,255,.55)':'rgba(139,151,165,.35)';
+      ctx.fillRect(x-pw/NB/2, padT+ph-bh, pw/NB-1, bh); }
+    ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.beginPath(); ctx.moveTo(padL,padT+ph); ctx.lineTo(padL+pw,padT+ph); ctx.stroke();
+    ctx.font="10px 'IBM Plex Mono',monospace"; ctx.fillStyle='#5a6572'; ctx.textAlign='center';
+    for(let v=0;v<=0.45001;v+=0.05) ctx.fillText(v.toFixed(2), X(v), h-14);
+    ctx.fillText('blue-band reflectance at the sensor', padL+pw/2, h-2);
+    const mark=(v,col,lbl,up)=>{ if(v<lo||v>hi) return; const x=X(v);
+      ctx.strokeStyle=col; ctx.lineWidth=2; ctx.setLineDash(up?[]:[4,3]); ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,padT+ph); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=col; ctx.textAlign= x>w*0.7?'right':'left'; ctx.fillText(lbl, x+(x>w*0.7?-6:6), up?padT+11:padT+25); };
+    mark(dark,'#7fb8ff','darkest pixel '+dark.toFixed(3),true);
+    if(hzStep>=1) mark(hzState.offset,'#5eead4','your L_path '+hzState.offset.toFixed(3),false);
+    if(hzStep>=3) mark(HZ_PATH[0],'#f5a15a','true L_path '+HZ_PATH[0].toFixed(3),true);
+  }
+  function hzMetrics(){
+    let se=0, n=0, fT=0,fO=0,fC=0,fn=0;
+    for(let k=0;k<NPIX;k++){
+      for(let b=0;b<4;b++){ const e=hzCorrected(k,b)-hzScene.rho[k*4+b]; se+=e*e; n++; }
+      if(hzScene.cls[k]===1){ const nd=(a,b2)=>(a+b2)>0?(a-b2)/(a+b2):0;
+        fT+=nd(hzScene.rho[k*4+3],hzScene.rho[k*4+2]);
+        fO+=nd(hzScene.toa[k*4+3],hzScene.toa[k*4+2]);
+        fC+=nd(hzCorrected(k,3),hzCorrected(k,2)); fn++; }
+    }
+    return {rmse:Math.sqrt(se/n), ndviTrue:fT/fn, ndviToa:fO/fn, ndviCor:fC/fn};
+  }
+  function hzRender(){
+    hzPathEstCache=hzPathEst();
+    paintImage($('hzToa'),false); paintImage($('hzCor'),true); drawHist();
+    const m=hzMetrics();
+    $('hzRoPath').textContent=hzPathEstCache.map(v=>v.toFixed(3)).join(' · ');
+    $('hzRoTrue').textContent = hzStep>=3 ? HZ_PATH.map(v=>v.toFixed(3)).join(' · ') : 'hidden';
+    $('hzRoT').textContent=HZ_T.map(v=>v.toFixed(2)).join(' · ');
+    $('hzRoRms').textContent=m.rmse.toFixed(4);
+    $('hzRoNdvi').textContent=m.ndviTrue.toFixed(2)+' · '+m.ndviToa.toFixed(2)+' · '+m.ndviCor.toFixed(2);
+    $('hzCorTag').textContent = hzState.power==null ? (hzState.offset>0?'blue band only':'uncorrected') : 'λ^−'+POWERS[hzState.power]+' model';
+    $('hzPts').textContent=Math.round(hzState.pickPts+hzState.offPts+hzState.powPts+hzState.q4Pts)+' / 100';
+  }
+  const HZ_STEPS=[
+    {t:'Find the dark target', d:'Dark-object subtraction assumes some pixel in the scene reflects almost nothing, so whatever the sensor still records there must have been added by the atmosphere. <b>Click the pixel you would use</b> on the left-hand image.'},
+    {t:'Measure the haze in the blue band', d:'Your dark pixel\'s blue value is the estimate of L<sub>path</sub>. Adjust it against the histogram — the dark tail should just reach zero after subtraction, without clipping.'},
+    {t:'Extend it to the other bands', d:'You measured haze in one band; the other three need a spectral model. Scattering falls off with wavelength as some power of λ. <b>Pick the model that matches this atmosphere</b> — Round 2 told you which.'},
+    {t:'Read the result', d:'The correction is done. Compare the NDVI numbers in the readout, then answer the question.'}
+  ];
+  const HZ_Q4=['Haze adds more signal to the red band than the NIR band, which pushes NDVI down; removing it restores the real contrast',
+               'Haze absorbs near-infrared light, so the NIR band was too dark before correction',
+               'Correcting sharpens the image, and sharper images always have higher NDVI',
+               'Dividing by transmittance always raises NDVI, whatever the surface'];
+  function hzDots(){
+    const box=$('hzDots'); box.innerHTML='';
+    HZ_STEPS.forEach((s,i)=>{ const b=document.createElement('button'); b.className='dot-s'; b.type='button';
+      b.setAttribute('aria-current',i===hzStep?'true':'false');
+      b.dataset.done=[hzState.pick,hzState.offPts>0,hzState.power!=null,hzState.q4!=null][i]?'1':'0';
+      b.title=(i+1)+'. '+s.t; b.setAttribute('aria-label','Step '+(i+1)+': '+s.t);
+      b.addEventListener('click',()=>hzGo(i)); box.appendChild(b); });
+  }
+  function hzGo(i){ hzStep=Math.max(0,Math.min(3,i)); hzLoad(); }
+  function hzScoreAll(){ S.haze=Math.round(hzState.pickPts+hzState.offPts+hzState.powPts+hzState.q4Pts); updateScore(); }
+  function hzLoad(){
+    const st=HZ_STEPS[hzStep];
+    $('hzStepLbl').textContent='Step '+(hzStep+1)+' of 4'; $('hzTitle').textContent=st.t; $('hzDesc').innerHTML=st.d;
+    $('hzProg').style.width=([hzState.pick,hzState.offPts>0,hzState.power!=null,hzState.q4!=null].filter(Boolean).length/4*100)+'%';
+    $('hzPrev').disabled=hzStep===0; $('hzFwd').disabled=hzStep===3;
+    $('hzToa').classList.toggle('picking',hzStep===0);
+    $('hzFeedback').className='hidden'; $('hzFeedback').innerHTML='';
+    const B=$('hzBody'); B.innerHTML='';
+    if(hzStep===0){
+      B.innerHTML='<div class="swatchrow">'+[['water','#2c5f8a'],['forest','#2f6b39'],['grass','#5f8f42'],['soil','#8a6a45'],['urban','#8e94a0'],['sand','#c2a878']]
+        .map(([n,c])=>`<span class="lc"><i style="background:${c}"></i>${n}</span>`).join('')+'</div>'
+        +'<div class="btnrow"><button class="btn ghost" id="hzHint">Where should I look?</button></div>';
+      $('hzHint').addEventListener('click',()=>{ fb('The darkest natural surfaces in the visible bands are deep, clear water and dense conifer shadow. Deep water reflects only about 3% in the blue — close enough to zero that whatever the sensor records there is nearly all atmosphere.',null); });
+      if(hzState.pick) hzPickFeedback();
+    } else if(hzStep===1){
+      let dark=1; for(let k=0;k<NPIX;k++) if(hzScene.toa[k*4]<dark) dark=hzScene.toa[k*4];
+      B.innerHTML=`<div class="ctrl-block"><div class="ctrl-label"><span>L<sub>path</sub> in the blue band</span><span class="v" id="hzOffV">${hzState.offset.toFixed(3)}</span></div>
+        <input type="range" id="hzOff" class="aod" min="0" max="0.2" step="0.002" value="${hzState.offset}" aria-label="Path radiance in the blue band, in reflectance units">
+        <div class="range-ends"><span>0</span><span>0.20</span></div></div>
+        <div class="params"><span class="param">darkest pixel <b>${dark.toFixed(3)}</b></span>${hzState.pick?`<span class="param">your dark target <b>${hzScene.toa[(hzState.pick[1]*IMW+hzState.pick[0])*4].toFixed(3)}</b></span>`:''}</div>
+        <div class="btnrow"><button class="btn" id="hzCheckOff">Lock this estimate</button></div>`;
+      $('hzOff').addEventListener('input',()=>{ hzState.offset=+$('hzOff').value; $('hzOffV').textContent=hzState.offset.toFixed(3); hzRender(); });
+      $('hzCheckOff').addEventListener('click',hzCheckOffset);
+      if(hzState.offPts>0) hzOffFeedback();
+    } else if(hzStep===2){
+      B.innerHTML='<div class="opts" id="hzPow">'+POWERS.map((p,i)=>`<button class="opt"><span class="key">${'ABCD'[i]}</span><span>${p===0?'Constant — same haze in every band':'λ<sup>−'+p+'</sup> — haze falls off as the '+(p===1?'first':p===2?'second':'fourth')+' power of wavelength'}</span></button>`).join('')+'</div>';
+      [...$('hzPow').children].forEach((b,i)=>b.addEventListener('click',()=>hzPickPower(i)));
+      if(hzState.power!=null) hzPowFeedback();
+    } else {
+      const m=hzMetrics();
+      B.innerHTML=`<div class="qtext" style="font-size:16px">Forest NDVI read ${m.ndviToa.toFixed(2)} at the sensor and ${m.ndviCor.toFixed(2)} after your correction, against a true ${m.ndviTrue.toFixed(2)}. Why did correction raise it?</div>
+        <div class="opts" id="hzQ4">`+HZ_Q4.map((o,i)=>`<button class="opt"><span class="key">${'ABCD'[i]}</span><span>${o}</span></button>`).join('')+'</div>';
+      [...$('hzQ4').children].forEach((b,i)=>b.addEventListener('click',()=>hzAnswer4(i)));
+      if(hzState.q4!=null) hzQ4Feedback();
+    }
+    hzDots(); hzRender();
+  }
+  function fb(html, good, pts){ const f=$('hzFeedback'); f.className='feedback '+(good===null?'':good?'good':'bad');
+    f.innerHTML=(pts!=null?`<div class="pts">+${Math.round(pts)} points</div>`:'')+html; }
+  function hzPickFeedback(){
+    const k=hzState.pick[1]*IMW+hzState.pick[0], cname=HZ_CLASSES[hzScene.cls[k]];
+    const rb=hzScene.rho[k*4], tb=hzScene.toa[k*4];
+    fb(`You picked <b>${cname}</b>, whose true blue reflectance is ${rb.toFixed(3)}. The sensor reads ${tb.toFixed(3)} there, so about ${(Math.min(1,HZ_PATH[0]/tb)*100).toFixed(0)}% of that pixel is atmosphere rather than surface.`
+      +(hzScene.cls[k]===0?' Deep water is the classic dark target.':' A darker target would give a cleaner estimate — deep water is the classic choice.'), hzState.pickPts>=18, hzState.pickPts);
+  }
+  $('hzToa').addEventListener('click',e=>{
+    if(hzStep!==0) return;
+    const r=$('hzToa').getBoundingClientRect();
+    const x=Math.floor((e.clientX-r.left)/r.width*IMW), y=Math.floor((e.clientY-r.top)/r.height*IMH);
+    if(x<0||y<0||x>=IMW||y>=IMH) return;
+    hzState.pick=[x,y];
+    const k=y*IMW+x, rb=hzScene.rho[k*4];
+    hzState.pickPts=25*Math.max(0,Math.min(1,(0.12-rb)/(0.12-0.04)));
+    hzState.offset=Math.round(hzScene.toa[k*4]*500)/500;
+    hzScoreAll(); hzPickFeedback(); hzDots(); hzRender();
+    $('hzProg').style.width=([hzState.pick,hzState.offPts>0,hzState.power!=null,hzState.q4!=null].filter(Boolean).length/4*100)+'%';
+  });
+  function hzCheckOffset(){
+    const rel=Math.abs(hzState.offset-HZ_PATH[0])/HZ_PATH[0];
+    hzState.offPts=25*Math.max(0,Math.min(1,(0.60-rel)/(0.60-0.25)));
+    hzScoreAll(); hzOffFeedback(); hzDots(); hzRender();
+  }
+  function hzOffFeedback(){
+    const rel=(hzState.offset-HZ_PATH[0])/HZ_PATH[0]*100;
+    fb(`Your estimate is ${hzState.offset.toFixed(3)} against a true ${HZ_PATH[0].toFixed(3)} — ${rel>=0?'+':''}${rel.toFixed(0)}%. Taking the darkest pixel always overestimates a little, because even deep water reflects a few percent. Some workflows subtract a nominal 1% surface reflectance before using the value.`, hzState.offPts>=18, hzState.offPts);
+  }
+  function hzPickPower(i){
+    hzState.power=i;
+    [...$('hzPow').children].forEach((b,k)=>{ b.disabled=true; if(POWERS[k]===4) b.classList.add('correct'); else if(k===i) b.classList.add('wrong'); });
+    hzState.powPts = POWERS[i]===4 ? 25 : 0;
+    hzScoreAll(); hzPowFeedback(); hzDots(); hzRender();
+  }
+  function hzPowFeedback(){
+    fb(`This scene has almost no aerosol, so its optical depth is Rayleigh — and Rayleigh scattering goes as λ<sup>−4</sup>. The true path reflectances are ${HZ_PATH.map(v=>v.toFixed(3)).join(' · ')}, and λ<sup>−4</sup> reproduces them to within about 0.004 — the closest of the four. Real scenes are hazier: Chavez's relative scattering models step from λ<sup>−4</sup> (very clear) through λ<sup>−2</sup> (clear), λ<sup>−1</sup> (moderate) and λ<sup>−0.7</sup> (hazy) to λ<sup>−0.5</sup> (very hazy), because larger aerosol particles scatter all colours more nearly alike.`, hzState.powPts>0, hzState.powPts);
+  }
+  function hzAnswer4(i){
+    hzState.q4=i;
+    [...$('hzQ4').children].forEach((b,k)=>{ b.disabled=true; if(k===0) b.classList.add('correct'); else if(k===i) b.classList.add('wrong'); });
+    hzState.q4Pts = i===0 ? 25 : 0;
+    hzScoreAll(); hzQ4Feedback(); hzDots(); hzRender();
+  }
+  function hzQ4Feedback(){
+    fb(`L<sub>path</sub> is about ${HZ_PATH[2].toFixed(3)} in the red but only ${HZ_PATH[3].toFixed(3)} in the NIR, and the red band is where vegetation is genuinely dark. Adding a fixed amount to a small number changes it proportionally far more, so the red-NIR contrast — and with it NDVI — is compressed at the sensor. This is why uncorrected NDVI time series drift with haze, and why comparing scenes across seasons needs correction first.`, hzState.q4Pts>0, hzState.q4Pts);
+  }
+  $('hzPrev').addEventListener('click',()=>hzGo(hzStep-1));
+  $('hzFwd').addEventListener('click',()=>hzGo(hzStep+1));
+  $('hzViewRGB').addEventListener('click',()=>{ hzView='rgb'; $('hzViewRGB').setAttribute('aria-pressed','true'); $('hzViewNDVI').setAttribute('aria-pressed','false'); hzRender(); });
+  $('hzViewNDVI').addEventListener('click',()=>{ hzView='ndvi'; $('hzViewNDVI').setAttribute('aria-pressed','true'); $('hzViewRGB').setAttribute('aria-pressed','false'); hzRender(); });
+  $('hzReset').addEventListener('click',()=>{ hzState.pick=null; hzState.pickPts=0; hzState.offset=0.085; hzState.offPts=0; hzState.power=null; hzState.powPts=0; hzState.q4=null; hzState.q4Pts=0; hzStep=0; S.haze=0; updateScore(); hzLoad(); });
+
+  // ======================= SCORECARD =======================
+  function renderSummary(){
+    const tot=S.photon+S.gauntlet+S.haze; const name=$('playerName').value.trim();
+    $('sumName').textContent=name;
+    let rank, note;
+    if(tot>=255){ rank='Rayleigh-limited'; note='The only thing between you and the surface is the air itself. You can read τ, m and λ⁻⁴ off a sky by eye.'; }
+    else if(tot>=195){ rank='Clear'; note='Good visibility. You know why the sky is blue, the sunset red and the blue band hazy — and roughly how much.'; }
+    else if(tot>=120){ rank='Hazy'; note='The picture is there, but path radiance is creeping in. Replay a round and watch the readouts while you move the sliders.'; }
+    else { rank='Smoke'; note='τ is high. Start with Photon Run and follow a few photons all the way — then the questions will make sense.'; }
+    $('sumRank').textContent = tot>0 ? rank : '—'; $('sumNote').textContent = tot>0 ? note : 'Play the three rounds to earn a rank.';
+    $('b1').textContent=S.photon+' / 100'; $('b2').textContent=S.gauntlet+' / 100'; $('b3').textContent=S.haze+' / 100';
+    $('bb1').style.width=S.photon+'%'; $('bb2').style.width=S.gauntlet+'%'; $('bb3').style.width=S.haze+'%';
+  }
+  $('playerName').addEventListener('input',renderSummary);
+  $('sumReplay').addEventListener('click',()=>{ phResetAll(); $('hzReset').click(); gStart(); phLoad(); updateScore(); showLevel('photon'); });
+
+  // ======================= init =======================
+  window.addEventListener('resize',()=>{ resizePhoton(); if($('level-gauntlet').classList.contains('active')) drawRegime(gCurrentX,gCurrentLbl); if($('level-haze').classList.contains('active')) hzRender(); });
+  hzScene=buildScene(); phLoad(); resizePhoton(); gStart(); hzLoad(); updateScore();
+})();
+</script>
+</body>
+</html>
