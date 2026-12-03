@@ -17,7 +17,7 @@ function App() {
 
   // Fetch news from news.json on mount
   React.useEffect(() => {
-    fetch("news.json")
+    fetch("news.json", { cache: "no-cache" })
       .then((res) => res.json())
       .then((data) => {
         // Mutate the global NEWS array in place so all components see the update
