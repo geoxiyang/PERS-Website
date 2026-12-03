@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 7 · Pixels Through Time — Intro to Remote Sensing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c1310;--panel:#111c17;--panel2:#0f1813;--edge:rgba(120,150,130,0.18);--edge2:rgba(120,150,130,0.32);
+--ink:#e6efe8;--ink2:#9db3a6;--ink3:#6f857a;--accent:#63d29b;--accent2:#3fae7d;--amber:#e9b64b;--bad:#e88;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.5;background-image:radial-gradient(circle at 20% -10%,rgba(60,120,90,0.10),transparent 40%);}
+.wrap{max-width:1260px;margin:0 auto;padding:22px 18px 60px}
+h1{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;margin:0}
+.sub{color:var(--ink2);font-size:14px;margin:4px 0 0}.mono{font-family:'IBM Plex Mono',monospace}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.scorebox{font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--ink2);border:1px solid var(--edge);border-radius:10px;padding:6px 12px}
+.scorebox b{color:var(--amber);font-size:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--ink2);background:var(--panel2);border:1px solid var(--edge);border-radius:9px;padding:7px 12px;cursor:pointer;transition:.15s}
+.tab:hover{border-color:var(--edge2);color:var(--ink)}.tab.on{background:rgba(99,210,155,0.14);border-color:var(--accent2);color:var(--accent)}
+.tab.round{border-style:dashed}
+.tab:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.view{display:none}.view.show{display:block}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px}
+.card h3{font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:13px;letter-spacing:.02em;color:var(--ink2);margin:0 0 10px;text-transform:uppercase}
+.card h3.mt{margin-top:16px}
+.g-scene{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+.g-work{display:grid;grid-template-columns:250px 1fr 330px;gap:14px;align-items:start}
+@media(max-width:1100px){.g-work{grid-template-columns:250px 1fr}.g-work>.side-r{grid-column:1/-1}}
+@media(max-width:800px){.g-scene,.g-work{grid-template-columns:1fr}}
+.stack>*+*{margin-top:14px}
+p{margin:0 0 10px}.hint{font-size:13px;color:var(--ink2)}.small{font-size:12px;color:var(--ink3)}
+.story p{font-size:14px;color:var(--ink)}.story b{color:var(--amber);font-weight:500}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.modebtn{font-size:12px;color:var(--ink2);background:var(--panel2);border:1px solid var(--edge);border-radius:8px;padding:6px 9px;cursor:pointer;font-family:'Inter',sans-serif}
+.modebtn.on{background:rgba(99,210,155,0.14);border-color:var(--accent2);color:var(--accent)}
+.modebtn:disabled{opacity:.4;cursor:default}
+button.act{font-family:'Space Grotesk',sans-serif;font-size:13px;color:#08120d;background:var(--accent);border:none;border-radius:9px;padding:8px 16px;cursor:pointer}
+button.act:disabled{opacity:.5;cursor:default}
+button.ghost{font-family:'Inter',sans-serif;font-size:12px;color:var(--ink2);background:transparent;border:1px solid var(--edge2);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.ghost:hover{color:var(--ink)}
+select{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--edge2);border-radius:8px;padding:7px 8px;font-family:'Inter',sans-serif;font-size:13px}
+select.inline{width:auto;padding:4px 6px;font-size:12px}
+.sld-row{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin:8px 0 3px}.sld-row .val{color:var(--accent)}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:3px;background:var(--edge2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #0c1310}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #0c1310}
+canvas{display:block}
+.imgwrap{position:relative;overflow:auto;border-radius:10px;border:1px solid var(--edge);max-height:640px;background:#000}
+.imgwrap canvas{width:100%;height:auto;image-rendering:pixelated;cursor:crosshair}
+.imgwrap.z2 canvas{width:200%}
+.maptools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--ink2)}
+.maptools label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.maptools input[type=range]{width:90px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid rgba(255,255,255,.25);flex:none}
+.clsrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--edge);border-radius:9px;margin-bottom:5px;cursor:pointer;font-size:13px;background:var(--panel2)}
+.clsrow.on{border-color:var(--accent2);background:rgba(99,210,155,0.10)}
+.clsrow .nm{flex:1}.clsrow .ct{font-family:'IBM Plex Mono',monospace;font-size:11px}
+.ct.low{color:var(--bad)}.ct.ok{color:var(--accent)}.ct.mid{color:var(--amber)}
+.progress{height:4px;border-radius:3px;background:var(--edge);overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
+.status{font-size:12px;color:var(--ink2);margin-top:6px;min-height:18px}
+.ro{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:9px 11px}
+.ro .k{font-size:11px;color:var(--ink3)}.ro .v{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:500;margin-top:2px}
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.info{font-size:13px;color:var(--ink2);background:var(--panel2);border-left:3px solid var(--accent2);border-radius:6px;padding:8px 10px;margin-top:10px}
+.envi{font-size:12px;color:var(--ink3);margin-top:6px}.envi b{color:var(--ink2);font-weight:500}
+details{margin-top:10px;font-size:13px;color:var(--ink2)}
+details summary{cursor:pointer;color:var(--accent);font-size:12px}
+details .body{padding:8px 0 0}
+.bandchk{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--ink2)}
+.bandchk label{display:flex;align-items:center;gap:4px}
+table.cm{border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:12px;width:100%}
+table.cm th,table.cm td{border:1px solid var(--edge);padding:5px 6px;text-align:right}
+table.cm th{font-family:'Inter',sans-serif;font-weight:500;color:var(--ink2);font-size:11px}
+table.cm td.diag{background:rgba(99,210,155,0.16);color:var(--accent)}
+table.cm td.tot,table.cm th.tot{color:var(--ink3)}
+table.cm td.acc{color:var(--amber)}
+.tablewrap{overflow-x:auto}
+.cluster-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:5px}
+.cluster-row .pc{font-family:'IBM Plex Mono',monospace;color:var(--ink3);width:46px;text-align:right}
+.roundcard{max-width:760px}.q{font-size:15px;margin-bottom:12px;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font-size:14px;color:var(--ink);background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-family:'Inter',sans-serif;transition:.12s}
+.opt:hover:not(:disabled){border-color:var(--edge2)}.opt:disabled{cursor:default;opacity:.9}
+.opt.right{border-color:var(--accent2);background:rgba(99,210,155,0.13)}.opt.wrong{border-color:#c56;background:rgba(200,80,90,0.13)}
+.fb{font-size:13px;color:var(--ink2);margin-top:6px;min-height:18px}.fb .ok{color:var(--accent)}.fb .no{color:var(--bad)}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.twocol{grid-template-columns:1fr}}
+.foot{color:var(--ink3);font-size:12px;margin-top:26px;border-top:1px solid var(--edge);padding-top:12px}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--edge2);border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:none}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}.kv .k{color:var(--ink3)}
+</style>
+<style>
+.g-2{display:grid;grid-template-columns:270px 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.g-2{grid-template-columns:1fr}}
+.plot{width:100%;height:auto;display:block}
+.sitebtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.maplink{display:inline-block;margin-top:8px;font-size:13px;color:var(--accent);text-decoration:none}.maplink:hover{text-decoration:underline}
+.mapframe{width:100%;aspect-ratio:4/3;border:1px solid var(--edge);border-radius:10px;background:#0f1813}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid var(--edge2);color:var(--ink2);margin-right:4px}
+.log{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink2);white-space:pre-wrap;background:var(--panel2);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;margin-top:10px}
+.eq{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink);background:var(--panel2);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
+.typebtns{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div><h1>Pixels Through Time</h1><p class="sub">Week 7 · Time-series analysis: trend, season, remainder, and breakpoints (BFAST) with 26 years of MODIS NDVI</p></div>
+    <div class="scorebox">score <b class="score-val">0</b> / 300</div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-t="sites">The pixels</button>
+    <button class="tab" data-t="build">Build a series</button>
+    <button class="tab" data-t="dec">Decompose</button>
+    <button class="tab" data-t="phen">Phenology</button>
+    <button class="tab" data-t="bfast">Breakpoints (BFAST)</button>
+    <button class="tab round" data-t="r1">Round 1 · Components</button>
+    <button class="tab round" data-t="r2">Round 2 · Spring green-up</button>
+    <button class="tab round" data-t="r3">Round 3 · Date the break</button>
+  </div>
+
+  <!-- ============ SITES ============ -->
+  <div class="view show" id="view-sites">
+    <div class="sitebtns" id="site-btns"></div>
+    <div class="g-scene">
+      <div class="card">
+        <h3 id="site-title">Site</h3>
+        <canvas class="plot" id="cv-site" width="860" height="300"></canvas>
+        <div class="legend" id="site-qa"></div>
+        <p class="small" style="margin-top:6px">MODIS Terra MOD13Q1 NDVI, 250 m, one value every 16 days, February 2000 to December 2025 (595 values). Dots are colored by the MODIS quality flag (SummaryQA). Snow and cloud are flagged but left in unless you tick “screen snow &amp; cloud” (here, or on the Decompose and BFAST tabs).</p>
+        <div class="story" id="site-story" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Where is this pixel?</h3>
+        <div id="site-map"></div>
+        <p class="small" style="margin-top:6px" id="site-coord"></p>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="card"><h3>The model we will use</h3><div class="eq">Y<sub>t</sub> = T<sub>t</sub> + S<sub>t</sub> + e<sub>t</sub></div>
+        <div class="kv" style="margin-top:10px;font-size:14px;color:var(--ink2)">
+          <span class="k mono">Y<sub>t</sub></span><span>observed NDVI at time t</span>
+          <span class="k mono">T<sub>t</sub></span><span><b style="color:var(--ink)">trend</b>: slow, year-to-year change</span>
+          <span class="k mono">S<sub>t</sub></span><span><b style="color:var(--ink)">season</b>: the repeating yearly cycle</span>
+          <span class="k mono">e<sub>t</sub></span><span><b style="color:var(--ink)">remainder</b>: everything else, including noise, clouds, snow, and disturbances that T<sub>t</sub> and S<sub>t</sub> cannot absorb</span>
+        </div></div>
+    </div>
+  </div>
+
+  <!-- ============ BUILD ============ -->
+  <div class="view" id="view-build">
+    <div class="g-2">
+      <div class="card">
+        <h3>Ingredients</h3>
+        <div id="b-sliders"></div>
+        <button class="ghost" id="b-reseed" style="margin-top:10px">New random noise</button>
+        <p class="hint" style="margin-top:12px">Each slider changes one component. The top panel is always their sum.</p>
+      </div>
+      <div class="card">
+        <canvas class="plot" id="cv-build" width="900" height="560"></canvas>
+        <div class="info">Try it: set a −0.3 break, then add 15% cloud dips and some noise. Can you still see the break by eye? Now set the break to 0 and a trend of −0.15 per decade. A slow decline is much harder to see than a sudden one, and that is why we need statistics.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DECOMPOSE ============ -->
+  <div class="view" id="view-dec">
+    <div class="g-2">
+      <div class="card">
+        <h3>Pixel</h3><select id="d-site"></select>
+        <h3 class="mt">Method</h3>
+        <div class="btnrow"><button class="modebtn" data-dm="classical">Moving average</button><button class="modebtn" data-dm="harmonic">Harmonic</button><button class="modebtn on" data-dm="stl">STL</button></div>
+        <div id="d-params"></div>
+        <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:10px;cursor:pointer;color:var(--ink2)"><input type="checkbox" class="scr-chk"> screen snow &amp; cloud (QA 2–3), fill gaps by interpolation</label>
+        <div class="info" id="d-info"></div>
+        <details><summary>Go deeper</summary><div class="body" id="d-deeper"></div></details>
+        <div class="readouts"><div class="ro"><div class="k">Remainder std. dev.</div><div class="v" id="d-rsd">—</div></div><div class="ro"><div class="k">Trend change 2000→2025</div><div class="v" id="d-tch">—</div></div></div>
+      </div>
+      <div class="card"><canvas class="plot" id="cv-dec" width="900" height="600"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ============ PHENOLOGY ============ -->
+  <div class="view" id="view-phen">
+    <div class="g-2">
+      <div class="card">
+        <h3>Shenandoah, one year</h3>
+        <div class="sld-row"><span>Year</span><span class="val mono" id="p-year-v">2015</span></div>
+        <input type="range" id="p-year" min="2001" max="2025" step="1" value="2015">
+        <div id="p-sliders"></div>
+        <div class="btnrow" style="margin-top:10px"><button class="act" id="p-fit">Fit automatically</button></div>
+        <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="p-robust" checked> ignore dips below the curve (snow, cloud)</label>
+        <div class="readouts"><div class="ro"><div class="k">Start of season (SOS)</div><div class="v" id="p-sos" style="color:var(--accent);font-size:15px">—</div></div><div class="ro"><div class="k">End of season (EOS)</div><div class="v" id="p-eos" style="color:var(--amber);font-size:15px">—</div></div></div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <canvas class="plot" id="cv-phen" width="900" height="340"></canvas>
+          <div class="eq" id="p-eq"></div>
+          <p class="small" style="margin:0">Same double-logistic model as the lecture slide. SOS and EOS are the inflection points: the days when green-up and leaf loss are fastest (halfway between winter and summer NDVI).</p>
+        </div>
+        <div class="card">
+          <h3>Start of season, 2001–2025</h3>
+          <canvas class="plot" id="cv-sos" width="900" height="220"></canvas>
+          <p class="small" style="margin-top:6px" id="p-sos-note">Computing all 25 years…</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ BFAST ============ -->
+  <div class="view" id="view-bfast">
+    <div class="g-2">
+      <div class="card">
+        <h3>Pixel</h3><select id="f-site"></select>
+        <div class="sld-row"><span>Minimum segment h</span><span class="val mono" id="f-h-v">0.15</span></div>
+        <input type="range" id="f-h" min="0.08" max="0.3" step="0.01" value="0.15">
+        <div class="small" id="f-h-yrs">= 89 observations (3.9 years)</div>
+        <div class="sld-row"><span>Maximum breaks</span><span class="val mono" id="f-mb-v">5</span></div>
+        <input type="range" id="f-mb" min="0" max="5" step="1" value="5">
+        <div class="sld-row"><span>Harmonics in the season model</span><span class="val mono" id="f-k-v">3</span></div>
+        <input type="range" id="f-k" min="1" max="4" step="1" value="3">
+        <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:10px;cursor:pointer;color:var(--ink2)"><input type="checkbox" class="scr-chk"> screen snow &amp; cloud (QA 2–3), fill gaps by interpolation</label>
+        <button class="act" id="f-run" style="margin-top:12px;width:100%">Run BFAST</button>
+        <div class="log" id="f-log">Press Run.</div>
+        <details><summary>How BFAST works</summary><div class="body">
+          <p>1. Start with a seasonal estimate S (harmonic fit).</p>
+          <p>2. Remove it: V = Y − S. Test V for structural change (OLS-CUSUM, bottom panel). If the test rejects stability, find the break dates that minimize the squared error of a piecewise-linear trend (Bai–Perron dynamic programming, each segment at least h long), and let BIC choose how many breaks.</p>
+          <p>3. Remove that trend: W = Y − T. Fit a piecewise harmonic season to W, again letting BIC choose any seasonal breaks.</p>
+          <p style="margin:0">4. Repeat 2–3 until the break dates stop changing. BFAST's default test is OLS-MOSUM; this page uses the closely related OLS-CUSUM, whose 5% boundary is ±1.358.</p>
+        </div></details>
+      </div>
+      <div class="stack">
+        <div class="card"><canvas class="plot" id="cv-bfast" width="900" height="720"></canvas></div>
+        <div class="card">
+          <h3>Monitoring: catching a break as it happens</h3>
+          <div class="twocol" style="gap:10px 20px">
+            <div><div class="sld-row"><span>Stable history starts</span><span class="val mono" id="m-h0-v">2000</span></div><input type="range" id="m-h0" min="2000" max="2020" step="1" value="2000"></div>
+            <div><div class="sld-row"><span>Monitoring starts</span><span class="val mono" id="m-m0-v">2005</span></div><input type="range" id="m-m0" min="2003" max="2024" step="1" value="2005"></div>
+            <div><div class="sld-row"><span>Alarm band (× robust σ)</span><span class="val mono" id="m-z-v">3.0</span></div><input type="range" id="m-z" min="1.5" max="5" step="0.5" value="3"></div>
+            <div><div class="sld-row"><span>Consecutive low values needed</span><span class="val mono" id="m-run-v">3</span></div><input type="range" id="m-run" min="1" max="6" step="1" value="3"></div>
+          </div>
+          <canvas class="plot" id="cv-mon" width="900" height="240" style="margin-top:10px"></canvas>
+          <p class="hint" id="m-msg" style="margin-top:6px"></p>
+          <p class="small" style="margin:0">A model of trend + season is fit to the stable history only, then projected forward. An alarm fires when several new values in a row fall below the band. This is the idea behind BFAST Monitor and CCDC, simplified. Deforestation alert systems work this way.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ROUNDS ============ -->
+  <div class="view" id="view-r1"><div class="card roundcard"><h3>Round 1 · Components · 100 pts</h3><div id="r1-box"></div></div></div>
+  <div class="view" id="view-r2"><div class="card roundcard" style="max-width:960px"><h3>Round 2 · Spring green-up · 100 pts</h3><div id="r2-box"></div></div></div>
+  <div class="view" id="view-r3"><div class="card roundcard" style="max-width:960px"><h3>Round 3 · Date the break · 100 pts</h3><div id="r3-box"></div></div></div>
+
+  <div class="foot">MODIS/Terra Vegetation Indices 16-Day L3 Global 250 m (MOD13Q1, Collection 6.1), exported from Google Earth Engine. Rondônia pixel chosen from the Hansen et al. Global Forest Change map. Site imagery: Google Maps. STL follows Cleveland et al. (1990); BFAST follows Verbesselt et al. (2010). All analysis runs in your browser. EVSC 4010/7010 · Intro to Remote Sensing · University of Virginia.</div>
+</div>
+<script>const DATA={"dates":["2000-02-18","2000-03-05","2000-03-21","2000-04-06","2000-04-22","2000-05-08","2000-05-24","2000-06-09","2000-06-25","2000-07-11","2000-07-27","2000-08-12","2000-08-28","2000-09-13","2000-09-29","2000-10-15","2000-10-31","2000-11-16","2000-12-02","2000-12-18","2001-01-01","2001-01-17","2001-02-02","2001-02-18","2001-03-06","2001-03-22","2001-04-07","2001-04-23","2001-05-09","2001-05-25","2001-06-10","2001-06-26","2001-07-12","2001-07-28","2001-08-13","2001-08-29","2001-09-14","2001-09-30","2001-10-16","2001-11-01","2001-11-17","2001-12-03","2001-12-19","2002-01-01","2002-01-17","2002-02-02","2002-02-18","2002-03-06","2002-03-22","2002-04-07","2002-04-23","2002-05-09","2002-05-25","2002-06-10","2002-06-26","2002-07-12","2002-07-28","2002-08-13","2002-08-29","2002-09-14","2002-09-30","2002-10-16","2002-11-01","2002-11-17","2002-12-03","2002-12-19","2003-01-01","2003-01-17","2003-02-02","2003-02-18","2003-03-06","2003-03-22","2003-04-07","2003-04-23","2003-05-09","2003-05-25","2003-06-10","2003-06-26","2003-07-12","2003-07-28","2003-08-13","2003-08-29","2003-09-14","2003-09-30","2003-10-16","2003-11-01","2003-11-17","2003-12-03","2003-12-19","2004-01-01","2004-01-17","2004-02-02","2004-02-18","2004-03-05","2004-03-21","2004-04-06","2004-04-22","2004-05-08","2004-05-24","2004-06-09","2004-06-25","2004-07-11","2004-07-27","2004-08-12","2004-08-28","2004-09-13","2004-09-29","2004-10-15","2004-10-31","2004-11-16","2004-12-02","2004-12-18","2005-01-01","2005-01-17","2005-02-02","2005-02-18","2005-03-06","2005-03-22","2005-04-07","2005-04-23","2005-05-09","2005-05-25","2005-06-10","2005-06-26","2005-07-12","2005-07-28","2005-08-13","2005-08-29","2005-09-14","2005-09-30","2005-10-16","2005-11-01","2005-11-17","2005-12-03","2005-12-19","2006-01-01","2006-01-17","2006-02-02","2006-02-18","2006-03-06","2006-03-22","2006-04-07","2006-04-23","2006-05-09","2006-05-25","2006-06-10","2006-06-26","2006-07-12","2006-07-28","2006-08-13","2006-08-29","2006-09-14","2006-09-30","2006-10-16","2006-11-01","2006-11-17","2006-12-03","2006-12-19","2007-01-01","2007-01-17","2007-02-02","2007-02-18","2007-03-06","2007-03-22","2007-04-07","2007-04-23","2007-05-09","2007-05-25","2007-06-10","2007-06-26","2007-07-12","2007-07-28","2007-08-13","2007-08-29","2007-09-14","2007-09-30","2007-10-16","2007-11-01","2007-11-17","2007-12-03","2007-12-19","2008-01-01","2008-01-17","2008-02-02","2008-02-18","2008-03-05","2008-03-21","2008-04-06","2008-04-22","2008-05-08","2008-05-24","2008-06-09","2008-06-25","2008-07-11","2008-07-27","2008-08-12","2008-08-28","2008-09-13","2008-09-29","2008-10-15","2008-10-31","2008-11-16","2008-12-02","2008-12-18","2009-01-01","2009-01-17","2009-02-02","2009-02-18","2009-03-06","2009-03-22","2009-04-07","2009-04-23","2009-05-09","2009-05-25","2009-06-10","2009-06-26","2009-07-12","2009-07-28","2009-08-13","2009-08-29","2009-09-14","2009-09-30","2009-10-16","2009-11-01","2009-11-17","2009-12-03","2009-12-19","2010-01-01","2010-01-17","2010-02-02","2010-02-18","2010-03-06","2010-03-22","2010-04-07","2010-04-23","2010-05-09","2010-05-25","2010-06-10","2010-06-26","2010-07-12","2010-07-28","2010-08-13","2010-08-29","2010-09-14","2010-09-30","2010-10-16","2010-11-01","2010-11-17","2010-12-03","2010-12-19","2011-01-01","2011-01-17","2011-02-02","2011-02-18","2011-03-06","2011-03-22","2011-04-07","2011-04-23","2011-05-09","2011-05-25","2011-06-10","2011-06-26","2011-07-12","2011-07-28","2011-08-13","2011-08-29","2011-09-14","2011-09-30","2011-10-16","2011-11-01","2011-11-17","2011-12-03","2011-12-19","2012-01-01","2012-01-17","2012-02-02","2012-02-18","2012-03-05","2012-03-21","2012-04-06","2012-04-22","2012-05-08","2012-05-24","2012-06-09","2012-06-25","2012-07-11","2012-07-27","2012-08-12","2012-08-28","2012-09-13","2012-09-29","2012-10-15","2012-10-31","2012-11-16","2012-12-02","2012-12-18","2013-01-01","2013-01-17","2013-02-02","2013-02-18","2013-03-06","2013-03-22","2013-04-07","2013-04-23","2013-05-09","2013-05-25","2013-06-10","2013-06-26","2013-07-12","2013-07-28","2013-08-13","2013-08-29","2013-09-14","2013-09-30","2013-10-16","2013-11-01","2013-11-17","2013-12-03","2013-12-19","2014-01-01","2014-01-17","2014-02-02","2014-02-18","2014-03-06","2014-03-22","2014-04-07","2014-04-23","2014-05-09","2014-05-25","2014-06-10","2014-06-26","2014-07-12","2014-07-28","2014-08-13","2014-08-29","2014-09-14","2014-09-30","2014-10-16","2014-11-01","2014-11-17","2014-12-03","2014-12-19","2015-01-01","2015-01-17","2015-02-02","2015-02-18","2015-03-06","2015-03-22","2015-04-07","2015-04-23","2015-05-09","2015-05-25","2015-06-10","2015-06-26","2015-07-12","2015-07-28","2015-08-13","2015-08-29","2015-09-14","2015-09-30","2015-10-16","2015-11-01","2015-11-17","2015-12-03","2015-12-19","2016-01-01","2016-01-17","2016-02-02","2016-02-18","2016-03-05","2016-03-21","2016-04-06","2016-04-22","2016-05-08","2016-05-24","2016-06-09","2016-06-25","2016-07-11","2016-07-27","2016-08-12","2016-08-28","2016-09-13","2016-09-29","2016-10-15","2016-10-31","2016-11-16","2016-12-02","2016-12-18","2017-01-01","2017-01-17","2017-02-02","2017-02-18","2017-03-06","2017-03-22","2017-04-07","2017-04-23","2017-05-09","2017-05-25","2017-06-10","2017-06-26","2017-07-12","2017-07-28","2017-08-13","2017-08-29","2017-09-14","2017-09-30","2017-10-16","2017-11-01","2017-11-17","2017-12-03","2017-12-19","2018-01-01","2018-01-17","2018-02-02","2018-02-18","2018-03-06","2018-03-22","2018-04-07","2018-04-23","2018-05-09","2018-05-25","2018-06-10","2018-06-26","2018-07-12","2018-07-28","2018-08-13","2018-08-29","2018-09-14","2018-09-30","2018-10-16","2018-11-01","2018-11-17","2018-12-03","2018-12-19","2019-01-01","2019-01-17","2019-02-02","2019-02-18","2019-03-06","2019-03-22","2019-04-07","2019-04-23","2019-05-09","2019-05-25","2019-06-10","2019-06-26","2019-07-12","2019-07-28","2019-08-13","2019-08-29","2019-09-14","2019-09-30","2019-10-16","2019-11-01","2019-11-17","2019-12-03","2019-12-19","2020-01-01","2020-01-17","2020-02-02","2020-02-18","2020-03-05","2020-03-21","2020-04-06","2020-04-22","2020-05-08","2020-05-24","2020-06-09","2020-06-25","2020-07-11","2020-07-27","2020-08-12","2020-08-28","2020-09-13","2020-09-29","2020-10-15","2020-10-31","2020-11-16","2020-12-02","2020-12-18","2021-01-01","2021-01-17","2021-02-02","2021-02-18","2021-03-06","2021-03-22","2021-04-07","2021-04-23","2021-05-09","2021-05-25","2021-06-10","2021-06-26","2021-07-12","2021-07-28","2021-08-13","2021-08-29","2021-09-14","2021-09-30","2021-10-16","2021-11-01","2021-11-17","2021-12-03","2021-12-19","2022-01-01","2022-01-17","2022-02-02","2022-02-18","2022-03-06","2022-03-22","2022-04-07","2022-04-23","2022-05-09","2022-05-25","2022-06-10","2022-06-26","2022-07-12","2022-07-28","2022-08-13","2022-08-29","2022-09-14","2022-09-30","2022-10-16","2022-11-01","2022-11-17","2022-12-03","2022-12-19","2023-01-01","2023-01-17","2023-02-02","2023-02-18","2023-03-06","2023-03-22","2023-04-07","2023-04-23","2023-05-09","2023-05-25","2023-06-10","2023-06-26","2023-07-12","2023-07-28","2023-08-13","2023-08-29","2023-09-14","2023-09-30","2023-10-16","2023-11-01","2023-11-17","2023-12-03","2023-12-19","2024-01-01","2024-01-17","2024-02-02","2024-02-18","2024-03-05","2024-03-21","2024-04-06","2024-04-22","2024-05-08","2024-05-24","2024-06-09","2024-06-25","2024-07-11","2024-07-27","2024-08-12","2024-08-28","2024-09-13","2024-09-29","2024-10-15","2024-10-31","2024-11-16","2024-12-02","2024-12-18","2025-01-01","2025-01-17","2025-02-02","2025-02-18","2025-03-06","2025-03-22","2025-04-07","2025-04-23","2025-05-09","2025-05-25","2025-06-10","2025-06-26","2025-07-12","2025-07-28","2025-08-13","2025-08-29","2025-09-14","2025-09-30","2025-10-16","2025-11-01","2025-11-17","2025-12-03","2025-12-19"],"doy":[49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,1,17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353],"series":{"shenandoah":[4382,4280,4216,4543,4962,8271,9307,9294,9218,7940,7920,9136,9125,8942,8373,5315,4814,4693,4634,3920,4860,4231,4220,4442,4060,3962,4216,6612,8649,8811,9213,9098,9254,9082,9219,9193,9064,8340,5620,4827,4894,4943,4604,4749,4050,4355,4358,4466,4631,4319,4646,8339,9284,9413,9205,9284,9400,9226,9052,8993,8714,8449,5721,4811,4079,4799,4662,2922,2500,440,4069,4150,4393,4334,7555,8509,8955,9468,9267,6061,9128,9000,8995,6711,6314,5024,4988,1411,4411,4769,4430,2973,4289,4295,4444,4181,6144,7156,8953,9346,9317,9404,9474,9035,6783,9026,8401,6598,4996,4808,4644,4426,4563,2938,4418,4552,4436,3984,4032,4798,4776,9295,9438,9496,9472,9488,9439,9188,9223,9008,7458,6176,4981,2526,2686,4739,4472,4496,4283,4047,4511,4219,5212,7545,8664,9466,9314,9258,9350,9428,9243,8399,8538,5521,4937,4834,4715,4849,4701,4510,4288,4485,4461,4251,4455,5613,7971,9204,9374,9504,8417,9194,9395,9239,9230,8609,7060,5603,5005,4572,4883,4773,4872,4442,4374,4315,4174,4230,5192,7237,8916,9231,9328,9371,9322,9235,9269,9087,8980,6898,5756,4758,4769,4891,4467,3833,4328,4376,4595,4364,4057,4319,8177,9229,9164,9424,7682,8120,9239,9222,7994,8406,6782,4842,4753,4597,2484,2599,4315,734,558,4290,4430,4974,8292,8433,9282,9261,8376,9371,9228,8384,9078,8802,8257,5800,4906,4906,4395,5077,4683,4525,4176,4349,4466,4281,4271,5485,8217,9178,9269,9246,9312,9384,9282,9185,7877,7821,5717,4953,4835,4312,4765,4765,4558,4309,4479,4300,4399,4996,6400,8423,8934,9326,9137,9171,9086,8566,8825,8843,8539,5529,4936,4853,4567,5083,4323,4525,4467,4835,4127,4207,4556,4724,8466,8976,9225,9527,9925,9227,9405,9264,9011,8605,6397,5286,5119,4982,4944,4852,3088,1693,4050,4651,4319,4576,4386,8281,9294,9334,9116,9269,9406,9126,9165,9022,8245,5870,4924,4750,4606,4727,4943,4668,1999,600,4287,4277,4496,4477,9123,9411,9593,9406,9444,9275,9215,9276,9278,8734,6321,5072,4919,4915,4878,4710,2994,4374,4526,4363,4366,4638,4899,7231,9344,9459,9595,9257,7253,9413,9146,9071,8452,7278,5208,5083,4800,4944,4216,4952,4790,4618,4511,4433,4485,6916,8001,9252,9175,9052,8421,9281,9315,9022,8749,8641,7365,5560,4867,5050,4750,4266,4627,4705,4526,4740,4455,4238,4459,8878,9342,9179,9251,8050,9290,9280,9232,5312,8576,7822,5280,5135,4842,4779,4694,4562,4409,4523,4346,4414,5008,5386,8704,9241,9292,9267,9486,9375,8662,9159,9014,8760,7808,5177,5126,5200,4688,4896,4737,4591,4599,4373,4492,4493,5020,5101,7952,8828,9347,9249,9107,9076,9038,9135,8354,6133,5314,5235,5192,4944,4780,4307,1307,4787,4667,4664,4550,5743,8168,7522,9457,8522,9280,9391,9497,9395,9208,8986,8166,5646,5396,5022,4877,3270,1747,4580,4566,4415,4406,4565,4693,8901,9383,9482,9401,9152,9152,8225,9135,8998,8478,5803,5119,4806,4899,4842,4716,4650,4708,4610,4249,4687,4876,6872,8819,9390,9104,9476,9440,9271,9419,9172,8968,8758,6802,5097,5111,4088,4687,4859,4809,4701,4473,4581,4660,4827,6094,8089,9297,8859,9202,8940,9338,9445,9235,8951,8095,6870,5150,5058,4988,4886,4586,2981,4707,4460,4492,4231,4418,4784,8724,8947,9054,9332,8829,9379,9129,8725,8554,8106,5415,5399,4620,5154,5079],"honey_island":[4293,7079,8088,8537,8335,8607,8530,8023,8699,8437,5285,7586,7700,6980,5747,4699,4043,4396,3565,3791,3682,3865,3497,3634,5860,7693,8336,8513,8609,8481,2478,8986,8371,7618,7623,7066,7011,6705,6191,5016,4717,3398,3641,3813,3613,1710,2754,3491,7469,8400,8709,8377,8683,8852,7373,8224,7543,7694,7901,7569,6765,6107,5678,4718,3851,3562,2308,3473,3366,1043,4351,7264,8143,8573,8431,8552,8585,8697,5962,8111,7598,7736,7146,6070,5996,5240,4922,4025,3648,2789,3515,1909,1188,5086,7628,8319,8945,8733,8435,8470,8370,8337,8479,7892,7896,7510,7042,6505,5665,4682,3110,2432,2509,3384,898,2797,3260,5810,7973,8556,8673,8495,8852,8518,8859,8417,8206,5036,5755,7331,7387,7332,7160,6778,6067,3713,3850,1326,860,3016,7097,8412,8346,8499,7965,8402,8605,8186,8475,7283,7106,6594,6326,5548,4415,3978,3797,3629,1076,2425,3353,3357,5049,1969,8162,8519,8387,8545,8422,2789,8038,8257,8089,7093,7192,6409,5747,4988,4108,4146,4037,3950,3682,3780,3443,4907,4827,8441,8507,8410,8429,8689,8126,8128,7918,8005,7741,6418,6310,6102,5315,4594,3957,1957,968,3451,3347,3801,5982,6800,7405,7559,8357,8299,8387,8060,8195,7604,7986,7858,7444,6711,5512,4531,4613,3518,1255,2847,2238,214,1442,3101,5369,6860,6328,6064,8597,8801,3374,8825,8675,8186,8260,7576,7669,6810,6348,5392,4573,3916,3658,3671,3473,4071,4773,6769,8460,8366,8747,8553,8739,8075,8032,7833,7956,7909,6504,5957,5332,5308,4471,4317,4011,3634,3513,2685,3952,3950,7360,6564,6180,8129,8270,8703,8467,8724,3288,7955,6224,5719,5388,5216,4840,4485,3935,3911,1781,702,847,344,2980,5013,6677,5267,4833,5468,7888,8623,8364,8380,5959,7854,7649,7468,6619,5914,5019,4145,4123,3835,3727,3609,1200,3772,5025,7152,8122,8087,7804,7136,8156,7954,7745,7832,7325,7041,6255,6249,5867,5169,4070,3966,2648,3578,3333,3132,2715,6598,8254,7501,7282,8765,8494,6749,8198,7986,7585,6825,6982,6464,6355,4583,2563,3994,4550,3426,3550,343,2511,1327,7369,7247,8614,8269,4840,8488,8186,8590,8836,8417,7637,7250,6834,6434,6167,5617,4767,2933,2798,2401,1968,4157,5196,7916,7632,7368,7353,8069,9067,8409,7922,7882,7531,7439,7432,6861,6213,5131,4813,4437,4387,3848,3474,3194,2568,5615,7815,8085,7625,7487,8378,8478,7881,7848,8053,7519,7537,7210,6116,6105,5425,4920,4249,3441,1982,1379,3460,2326,6155,7234,7455,6952,6752,8403,8311,8449,8298,8481,8069,7778,7397,6984,5910,4550,4124,4049,2991,2058,909,1241,605,3130,8096,8609,8349,8029,8761,8154,6554,7327,7822,7487,7414,6919,6630,6233,5251,4485,3175,3977,3562,3770,3382,1701,4949,6715,7111,6545,6215,3105,8243,6205,4169,8282,8620,7123,6684,6347,6095,5443,4719,4515,4209,4190,4261,3418,3703,4411,3419,6667,7661,7327,7439,8037,7843,7009,9059,7363,6038,6535,6481,6417,5877,5206,5006,2123,2237,1771,468,2850,6433,7006,5786,6883,8007,8251,8540,8099,8065,8345,7968,7958,7174,6721,6207,5205,4623,4093,3963,4306,3814,2151,1345,5864,7618,8278,8449,8773,8536,8245,8164,7674,7614,7885,6948,7118,6790,6298,4182,5261,4931,4355,3723,3333,2715,1289,4010,4422,8186,7997,7315,8631,8544,8155,8428,7580,7429,7910,7140,6956,6122,5747,4912,4646,4571],"rondonia":[5179,2141,7244,4909,9009,8567,8571,8489,8686,8512,8532,8291,8245,8641,8437,8663,5463,8514,4404,8365,2032,3708,6115,7125,5239,2892,8228,8508,8103,8199,8401,8528,8496,8589,8275,8343,8632,8506,8436,8424,4133,7851,3518,5458,5436,1983,5218,3220,7592,7097,6360,8759,8728,8725,8419,8437,8490,9024,8684,8699,8329,8647,8037,8677,7426,1177,8548,8887,7305,7835,8287,8162,8537,8880,8629,8475,8780,8665,8539,8381,7646,8375,8126,8949,8844,8006,8554,8456,7937,7937,8348,3114,6847,3460,5861,8171,5821,8479,8731,8504,8691,8639,8406,8396,8626,8288,8389,7871,4692,6204,7953,8960,8066,4830,8074,2549,3365,8326,8410,8553,8532,8517,8491,8361,8466,6444,6155,5799,5860,2779,4492,4381,3143,5010,4500,4500,5219,4463,6029,2972,6558,7045,6321,7621,6738,7624,6695,6364,5267,5029,6744,6015,6377,7722,5174,8269,8003,7461,7766,6535,5187,7535,6126,7917,3830,7578,7932,7360,6577,5640,6098,5698,6268,6597,6324,6062,6790,6462,6152,6255,7290,6672,5793,7650,7637,3819,1809,6715,6743,7357,7571,7378,7437,6061,5359,4873,5109,6150,7112,6669,6926,2743,4837,4263,4263,6167,3304,5548,4284,6966,7181,6403,7672,7219,7173,7373,7183,6595,6747,6142,6571,7136,7310,5464,7299,5391,5530,5530,6546,1333,5831,6524,8246,6686,6984,7422,7836,7630,6792,6358,5615,5083,5217,4523,5466,4656,3577,7398,6384,6938,5284,3051,5937,6641,5440,4465,6969,7626,7999,7777,7185,6338,6350,5870,4905,5850,7417,6216,6885,7977,7548,8058,6805,7489,3500,6866,6317,3216,6831,7770,8244,7887,8030,7866,7801,6982,6190,5382,5497,5061,7208,5494,7010,8479,5484,7657,6347,6887,3231,2330,6218,8523,7150,7349,7594,7653,7531,7102,6588,6155,5186,4971,6507,6406,6530,7542,1850,7156,6844,6844,3172,6579,5733,7805,8049,7386,7468,5362,7434,7482,6729,6196,5669,5262,5614,6149,6387,6139,6839,6263,6475,7578,7578,6170,6109,6919,4201,7694,7738,7623,7493,7280,7280,6440,6148,5450,5109,6169,5478,6300,7063,6413,6719,7059,6814,7200,7367,7359,5302,8486,8513,8273,7976,7869,7719,7419,7142,5660,4989,5709,5174,6338,6017,7774,7552,7231,7814,4844,5851,7894,5389,7623,7605,7717,7999,7213,7389,7628,6882,6754,5906,4542,4843,5657,6576,6974,6696,8044,6970,7341,7419,7419,4136,7352,7467,5290,7375,7553,6599,7295,7243,6904,5861,5410,4743,4888,5866,7011,6581,6250,6512,7694,4167,8092,6758,7448,4004,7830,7767,7839,8879,7760,7289,7276,7290,6549,6474,5334,4975,5054,5377,5169,5936,7223,7030,8061,7718,5907,7789,8013,2052,6278,7706,8361,8090,7916,7958,7331,6765,6181,5654,4936,5808,5545,6610,6939,6260,8300,7529,7221,7090,6158,6760,6697,6868,7737,6740,7526,7414,7721,6639,5981,5084,5181,4585,5650,6577,7192,7481,7929,7832,3015,4758,7947,6822,4458,7575,8115,7314,7443,6762,7534,6884,7036,6879,5779,5140,5252,5609,5555,5924,788,6345,6499,7366,7871,8902,3685,4212,7014,7712,7934,7213,6161,6885,7141,7206,6234,5140,4714,5108,5671,5793,4954,4265,5487,6687,5979,6938,7260,7523,4769,7023,8035,7605,6518,7592,4837,7533,7007,6759,4938,5605,4945,5582,7340,5645,6155,7013,7403,7018,6404,5826,7483,5412,6756,6928,6074,7176,7149,7196,7231,6490,6594,5845,4375,4695,4906,5876,6435,6862,7020,7461,7380,8051],"rim_fire":[8172,7215,7644,7315,8025,8183,8201,8343,8245,8192,7750,7977,8236,8056,7865,7651,7771,8120,7946,8194,7772,6253,8002,6977,8091,7438,7501,7612,8134,8221,7948,8275,8083,8140,7771,7821,7809,7880,7784,7656,7346,8170,7348,7752,8451,8123,8114,6885,7529,7921,7944,7902,8416,8229,8061,8060,7981,8047,7907,7941,7654,6694,7471,7746,8438,7227,8465,8278,8297,8160,7877,7537,7484,7190,8044,8442,8270,8187,8099,8375,8243,8330,7759,8076,7762,8432,7818,7298,5502,4516,8392,8318,7455,7854,7311,7883,7841,7994,8070,8134,8257,8335,8116,7867,7790,7646,7672,7792,7711,8911,8108,7941,8080,7897,7256,7371,7889,7706,7883,7986,8274,8190,8377,8146,8285,8158,8259,8009,8066,8189,7625,7520,8080,7657,6068,6370,8325,8535,6826,7918,5985,7551,7951,7757,8257,8222,8329,8389,8184,7985,8115,8011,8275,7877,6814,7771,8092,8059,7582,7321,8155,7093,7973,7848,7445,7825,8255,8346,7965,8029,8134,8045,7908,7941,7884,7736,7668,7399,7156,7732,7937,8091,8656,7968,7643,7931,7664,7807,7810,7731,8018,8072,7913,7978,7712,7642,7597,7745,7581,7300,7578,7224,7797,7976,7955,8040,7228,7918,7553,7517,7845,7741,8134,8281,8645,8181,8407,8313,8031,7842,7912,7992,7983,7796,7779,7504,8474,7488,8858,7001,7850,8644,7395,7540,7721,7379,7807,8122,8193,7996,7914,8102,8000,7809,7982,7003,7514,7544,9215,7538,8422,8348,7792,6914,7986,7261,8099,7674,8488,7820,8240,8053,8133,8144,8193,8262,8270,8155,8186,7738,7683,8509,8160,8358,8863,7849,7795,7533,7200,7898,7589,8106,8533,8222,8346,8268,8097,8192,7981,7713,8028,7954,8223,7660,8122,8134,8175,8931,8205,7923,7723,8109,7799,8137,8257,7882,8096,8068,8345,7903,7799,2784,3826,3925,4369,2800,3626,3006,4065,4153,2720,2296,2930,3535,4133,4358,3311,3083,4209,2932,4072,3936,3819,3984,3996,4741,4123,4553,4303,5355,4068,3546,3106,4083,3965,5102,4597,5669,5820,5932,6158,6895,6748,5976,5018,5466,4410,4511,4665,4441,4779,4414,5035,4333,549,8157,7088,4371,4410,5215,5549,5715,7338,7724,7480,6766,7006,6001,5242,5408,4942,5013,4992,5033,4995,5061,5365,5471,4666,1968,5358,5042,3994,6101,6556,7477,7278,7799,7681,7279,6080,5376,5736,5824,5002,5433,5071,4933,4472,5505,4077,4071,4519,5069,4484,3648,5487,6182,7067,7302,7468,7285,6741,6362,5381,5337,5721,5279,5485,5487,5493,4941,5652,5870,5498,6359,-173,87,5364,5007,5679,7211,6727,7647,7514,7006,7027,6609,6204,5812,6089,5639,5126,4736,4042,4574,5394,5300,5268,4830,5282,5714,6077,5970,6669,7120,7797,7231,7036,6389,5574,5728,5408,5946,5630,4933,4556,4719,4854,5325,4591,4809,4524,5543,5402,5456,6136,7283,7410,7285,6949,6860,5876,5829,5400,5528,5406,5418,5713,5221,5257,5783,-292,2071,5700,5410,5797,5295,6008,6797,6755,6973,7415,7666,7249,6769,5959,6056,5340,5663,6439,6220,6772,4709,3491,5950,5950,2725,5476,-168,3136,5249,5304,6010,7469,7255,7974,7338,7722,6909,6962,6847,6749,6156,6770,5706,5181,4571,6335,5749,6327,-57,5527,5543,5869,5942,6827,7645,7730,7788,8032,7629,7041,7058,6775,7031,6556,6990,6124,5957,5710,5795,5947,5403,5849,5708,5846,6132,7023,7180,7467,7900,7822,7336,6519,6500,6258,6668,6370,6664,6502,6013,6752,7571,6438],"sierra_drought":[821,1223,1583,4188,5883,6810,6636,7101,7125,7211,7306,7025,7292,7051,7197,7238,6938,6329,6756,7133,6698,2847,1374,1346,3393,1746,1357,5437,5576,7002,7254,7240,7139,7373,6692,7072,6802,6949,6134,6726,7280,4257,984,3344,2315,2641,2277,2861,3957,5836,6231,6488,6932,7325,7134,7280,7199,7436,6716,6770,7031,6953,7125,7222,6721,1430,4144,2416,3263,2208,5280,6387,5806,1247,5940,6735,7099,7177,7104,6763,6998,7245,6729,6495,6094,7296,7601,6644,797,797,3297,1890,2336,2226,4066,6053,6281,6650,6538,6815,6779,7091,7063,6839,7027,7279,6937,6534,6605,6551,4986,5007,3472,2176,2105,1472,1820,2525,1962,4762,5721,6618,6795,7037,7114,7203,7250,7111,7632,6508,6913,6677,7100,7524,6966,4024,3157,4100,1769,2431,2042,688,4945,5950,6634,6973,7224,7547,7388,7473,7046,6749,6783,6885,6262,6745,6817,2302,2865,4702,3348,5024,3535,4820,6126,6433,6395,6074,6289,6341,6087,5152,6255,6607,6953,6794,6504,6807,5727,5829,1878,1794,1236,855,1311,2237,901,4068,4446,5634,6274,5199,6172,6092,6047,6732,6465,6206,6409,6719,6010,6689,6974,2557,3445,2549,851,1107,2226,2180,4442,5970,6213,6493,6073,6884,6530,6880,6285,6540,6101,6985,6521,5658,6812,6612,1925,4619,3517,1202,1043,1682,1651,3147,1416,4547,5271,6839,6926,7485,7304,7013,7191,6642,7349,7046,7454,7426,2534,1602,2590,2515,4704,1526,1447,532,866,1752,2883,5098,6209,6984,7409,7566,7130,7638,7404,7538,7496,7503,6396,7168,7817,6974,6464,2303,2608,1005,2023,4939,6012,6267,6910,6103,6563,6188,6593,6742,7207,7002,6528,6947,6956,6670,6465,2077,3373,1782,3316,2537,2261,6320,6143,6558,6845,6806,6933,6677,6606,6771,6005,6681,6921,6434,5893,6781,6233,5308,6901,6646,6898,5156,5824,6067,6384,5536,5967,6243,6089,6436,6486,6009,5768,6661,6672,6572,7015,6852,5824,6454,6866,2946,3302,6735,7280,6545,5568,6488,5523,6480,6873,6810,6478,7188,6011,6837,6291,6442,6783,6534,6945,6327,5641,2641,3784,1709,3648,3385,5000,5352,5825,6006,6315,5974,6306,6802,6791,7000,6579,6015,6610,6445,6246,6693,6807,6428,6984,6695,3253,1651,1673,2050,2567,4032,5682,6227,6432,6795,6816,6816,6540,6684,6456,6479,6651,6439,6661,6603,6707,6523,6529,6877,6485,6260,6078,2010,1618,5747,5942,5947,6335,6611,6541,6837,6269,6835,6543,5984,6681,6072,5967,6731,6487,6169,6282,2908,1661,2477,1743,1699,5589,5932,4759,6794,6545,6887,6630,6886,6625,6402,6887,6383,6562,6605,7054,3446,3302,3170,3222,5379,5988,6822,1759,1355,5476,5855,7151,6605,6851,6841,6567,7007,5856,6766,6719,5802,6156,6934,6899,7322,5494,6173,2063,2531,1846,4395,5471,5400,5562,5673,6220,6521,6188,6174,6431,6588,6176,6651,6012,7084,6880,6169,2517,2586,3108,3662,3509,3553,6328,6335,6025,5983,5726,6432,6750,6621,5787,6564,6872,6631,6970,6170,6005,3379,3292,1872,1568,3445,3527,3100,2091,1906,1128,1965,5857,6301,6466,6375,7116,7143,7290,7511,7034,6742,7026,6461,6746,7108,6707,7484,5832,1837,4577,3251,5103,5665,6190,6248,6983,6893,7527,7344,6677,7294,7015,7223,7020,7098,6651,6787,7334,7003,7230,6678,6906,6928,2581,5971,5813,6037,6865,6614,7012,7688,7055,7144,6526,7474,6819,7384,7317,6967,7755,7297,7123]},"qa":{"shenandoah":[0,0,0,1,0,0,1,1,0,3,3,1,0,0,0,0,0,0,0,3,1,1,0,0,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,3,0,1,3,3,2,0,0,0,0,1,1,0,0,0,3,1,0,0,0,0,0,0,2,0,0,1,1,0,0,1,1,0,0,3,1,1,1,0,1,3,0,0,1,0,0,0,0,0,1,1,1,1,0,0,1,0,0,1,1,0,1,1,0,0,0,0,0,0,3,3,1,0,1,0,0,1,0,0,0,1,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,3,1,0,0,0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0,0,0,3,1,0,0,3,0,0,0,0,0,3,1,1,2,2,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,1,0,0,0,0,0,1,0,0,1,0,1,1,1,0,3,0,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,1,0,0,0,0,1,0,0,1,1,0,0,1,1,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,1,0,0,3,3,1,1,0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,1,1,3,2,0,0,1,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,1,3,0,0,0,0,0,0,1,0,1,1,3,0,0,0,0,0,0,0,1,0,3,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0,0,3,0,0,0,0,0,0,0,1,0,1,1,0,1,1,0,1,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,3,1,0,0,1,0,0,3,0,3,1,0,1,0,0,0,0,0,0,0,0,1,3,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,1,0,1,0,0,0,0,0,0,0,0,3,0,0,1,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,1,1,1,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0],"honey_island":[0,0,0,0,0,0,0,1,1,0,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,3,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,3,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,3,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,1,3,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,1,1,3,0,0,0,0,0,0,0,3,0,0,1,0,0,0,1,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,0,1,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,3,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,0,3,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0],"rondonia":[3,3,3,3,1,0,0,0,0,0,0,0,0,0,1,0,3,1,3,0,3,3,3,3,3,3,1,1,1,0,0,0,0,0,1,1,0,1,1,1,3,3,3,3,3,3,3,3,3,3,1,0,0,0,0,1,0,1,1,1,0,0,1,1,3,3,0,1,3,1,3,1,0,1,0,0,0,0,0,1,1,1,1,1,1,1,3,0,3,3,1,3,3,3,1,1,3,0,0,0,0,1,1,1,1,1,1,1,3,3,3,1,1,3,1,3,3,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,3,3,3,3,1,1,3,3,0,0,0,0,0,0,0,0,0,1,1,1,1,3,3,1,3,3,3,3,3,0,3,1,3,1,0,0,0,0,0,0,1,1,1,1,3,3,3,3,3,3,3,0,3,3,3,0,0,0,0,0,0,0,0,1,1,0,1,1,0,3,3,3,3,3,3,3,3,0,0,1,3,0,0,0,0,0,1,0,1,1,1,3,3,3,1,1,0,3,3,0,3,0,0,0,0,0,0,0,0,1,1,1,1,3,3,3,3,0,3,3,3,3,3,3,1,0,0,0,0,0,0,0,0,1,0,1,0,3,3,1,3,3,3,0,3,3,3,0,3,1,0,0,0,0,0,0,1,0,3,3,1,3,3,0,3,0,3,3,3,1,0,1,0,0,0,0,0,0,0,0,1,1,0,3,3,1,1,1,3,3,3,0,3,1,0,1,0,0,0,0,0,0,0,1,1,1,3,3,0,3,3,3,3,0,3,1,1,0,0,0,0,0,0,0,1,0,1,1,1,1,1,1,1,1,0,0,3,1,1,0,0,0,0,0,0,0,0,1,0,0,1,1,1,1,1,3,3,3,3,1,0,0,1,0,1,0,0,0,0,0,1,1,1,1,3,3,3,1,1,1,3,0,0,3,3,1,0,0,0,0,0,0,0,0,0,1,0,3,3,3,3,3,3,3,3,1,0,0,3,0,0,0,0,0,0,0,1,1,1,3,1,3,3,1,3,3,0,3,3,3,1,3,1,0,0,0,0,0,0,1,1,1,1,1,3,3,0,3,0,3,3,0,3,0,3,1,0,0,0,0,0,0,0,3,1,0,0,1,3,3,3,0,3,3,3,3,3,0,1,0,0,0,0,0,0,1,1,1,1,3,0,3,1,3,1,3,3,0,1,3,0,1,0,0,0,0,0,0,1,1,1,1,1,1,1,0,3,3,0,3,0,0,0,1,0,1,0,0,0,0,1,1,1,1,0,3,0,1,1,3,3,0,3,0,3,3,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],"rim_fire":[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,3,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,3,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"sierra_drought":[2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,1,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1,2,3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,2,2,2,2,2,1,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,1,2,3,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,3,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,3,2,2,2,2,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,1,2,2,3,2,2,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,1,2,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,3,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,2,2,2,2,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1,1,0,0,0,3,3,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,1,0,0,2,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1,1,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,2,1,2,2,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1]},"obsdoy":{"shenandoah":[59,66,86,103,125,135,154,161,189,196,218,232,251,265,276,294,317,322,347,353,15,28,40,57,77,95,104,127,143,150,162,191,203,221,234,248,260,281,294,317,322,338,356,12,27,45,55,69,94,101,114,144,155,174,185,193,218,226,256,267,279,291,306,327,351,357,13,25,35,51,74,92,104,117,134,153,174,188,202,224,234,254,259,286,291,307,335,349,364,13,20,39,59,75,89,109,127,129,150,172,181,198,221,237,244,264,278,291,310,321,338,360,10,28,43,50,74,81,106,127,129,159,166,181,207,223,232,255,264,273,296,307,323,343,361,12,27,34,64,70,94,109,121,141,148,169,180,198,218,233,246,269,276,294,315,328,340,361,9,30,36,55,67,89,103,126,135,147,172,190,208,216,236,244,263,286,295,316,322,352,359,8,31,40,63,65,81,106,124,138,154,161,184,200,216,225,251,266,273,296,305,332,338,360,3,32,33,56,77,90,108,117,140,152,174,177,193,213,232,254,257,277,293,312,332,351,361,9,19,45,52,79,95,109,127,130,150,168,182,207,221,239,253,262,280,296,315,333,343,3,4,23,45,62,71,96,105,120,141,153,162,183,199,213,226,242,272,281,298,313,329,347,1,1,30,46,49,74,94,107,124,140,149,161,181,199,224,227,256,268,273,295,319,334,341,358,12,23,46,63,73,96,110,121,142,151,176,179,196,210,234,250,258,275,293,307,322,338,359,1,30,38,59,80,83,106,113,144,157,166,188,204,212,238,241,264,278,293,314,326,348,364,5,17,34,61,72,82,111,118,144,152,162,180,203,216,237,251,258,278,292,308,324,349,354,7,24,36,59,69,94,103,115,137,158,172,190,205,210,229,249,258,288,293,318,322,345,357,6,25,48,64,71,82,98,123,137,151,162,180,201,217,231,253,263,274,290,306,331,352,363,7,26,39,51,77,90,103,122,144,156,165,190,199,220,227,245,269,277,291,312,325,337,357,6,28,35,58,76,93,112,118,138,154,163,177,205,223,233,242,271,276,294,310,333,349,2,16,27,39,64,68,93,107,123,134,153,164,185,208,209,237,251,263,281,295,313,334,343,363,13,29,36,62,66,89,98,121,139,147,169,185,198,212,240,242,267,276,292,312,322,347,356,10,27,39,50,80,87,105,119,142,156,170,181,203,224,230,256,261,279,298,307,336,345,355,7,18,45,59,78,88,109,128,138,153,169,184,208,210,232,249,258,275,296,318,328,342,354,11,32,38,50,79,84,106,120,134,152,166,188,193,220,225,242,264,279,293,313,330,347,357,5,29,40,55,70,89,107,119,137,145,162,177,206,222,239,246,261,276,296,309,328,337,361],"honey_island":[62,80,96,110,121,144,151,163,188,197,210,238,243,261,286,302,320,325,352,357,9,21,48,64,80,96,108,119,135,146,163,188,196,215,233,254,272,274,290,311,325,352,3,15,21,47,58,65,95,110,113,140,154,175,181,193,209,240,255,266,280,291,305,321,348,355,13,27,33,54,79,91,100,116,143,150,164,184,199,221,227,246,260,278,294,317,324,342,360,7,27,34,59,80,94,101,128,142,146,169,192,201,215,226,249,263,274,290,311,331,345,354,16,27,41,60,71,93,107,121,139,148,167,192,199,221,237,254,262,283,290,306,322,345,354,5,19,39,62,76,94,108,117,133,156,174,178,201,209,227,247,263,282,293,320,327,339,357,8,26,47,58,76,88,102,120,129,152,161,191,202,223,232,252,259,287,301,312,332,351,353,11,20,45,50,80,86,112,114,132,150,171,187,198,210,235,249,269,276,292,308,324,347,366,13,29,38,61,77,93,104,113,139,157,173,184,198,216,235,244,258,276,292,317,322,344,365,9,25,48,57,73,89,101,119,137,149,176,190,206,213,228,247,272,279,295,311,322,343,354,3,21,44,60,69,83,106,124,136,147,175,188,201,213,227,241,259,275,293,305,323,348,362,15,29,38,64,65,86,104,113,143,154,176,186,198,218,236,253,264,287,294,312,326,337,356,4,24,33,63,74,88,102,127,129,145,161,182,193,214,228,255,269,280,296,312,328,351,358,9,25,36,52,77,84,109,123,139,145,171,187,193,221,226,246,265,278,297,306,322,347,358,5,21,39,59,76,87,110,128,130,156,170,177,197,215,238,256,263,279,291,315,327,341,353,12,17,47,62,65,95,99,127,129,145,175,183,198,218,239,246,264,273,296,305,321,344,359,8,30,35,62,76,90,99,122,129,159,175,177,208,211,229,252,257,273,291,314,323,344,364,15,17,36,63,79,95,102,118,134,153,173,182,204,209,234,241,260,284,294,319,331,344,356,4,21,44,64,80,91,100,117,137,160,164,182,205,222,240,242,261,274,301,313,322,338,365,5,21,46,53,66,92,97,122,142,152,165,181,199,220,231,252,271,277,291,309,336,339,357,3,19,34,62,80,94,101,115,133,158,167,179,194,217,236,254,270,281,295,311,327,338,359,3,17,42,63,72,83,97,127,136,147,164,181,202,212,227,241,257,273,299,306,327,349,358,10,27,48,62,79,89,110,122,134,146,172,182,198,211,235,252,261,281,290,307,326,345,365,10,19,37,51,78,94,104,114,136,160,167,184,196,223,233,247,272,277,294,316,321,346,353,2,19,34,56,76,81,106,128,133,151,171,180,203,212,237,245,262,275,295,307,327,347,357],"rondonia":[61,79,88,107,125,136,150,166,180,205,212,232,255,258,287,292,313,328,340,365,1,24,43,63,75,93,99,123,140,148,161,191,200,214,232,255,262,278,303,307,333,337,362,13,25,41,63,75,94,112,123,144,153,162,192,194,212,233,251,263,283,290,319,329,342,361,14,30,39,57,78,89,112,117,133,158,172,188,204,213,233,254,266,286,293,313,325,348,1,1,19,38,54,77,95,108,123,141,152,168,191,200,218,232,248,264,273,291,310,330,340,360,7,30,39,55,71,90,99,120,131,152,170,179,193,209,225,243,257,275,291,314,332,344,2,2,31,43,56,77,86,111,125,132,152,173,180,205,212,228,255,262,278,297,313,329,340,2,12,30,44,64,78,94,98,126,130,151,167,183,208,215,231,256,263,274,300,317,331,350,361,5,31,40,56,71,88,99,124,136,156,170,177,195,211,227,243,266,279,302,314,328,344,2,2,32,34,51,74,96,99,128,144,156,174,186,195,213,234,247,259,279,291,309,322,348,1,1,19,45,58,72,86,104,122,134,159,168,184,200,216,232,241,266,282,296,314,323,346,362,11,27,34,52,66,94,98,125,144,146,162,178,196,210,226,249,272,274,294,320,331,340,356,5,25,39,64,69,96,110,113,130,156,165,181,197,213,238,247,263,273,295,313,332,343,355,9,25,48,53,68,92,112,121,139,153,176,192,194,215,240,242,272,279,299,318,327,338,3,3,19,40,62,78,94,108,124,131,156,163,179,195,211,227,252,259,286,291,311,334,346,1,1,29,43,49,67,86,98,118,129,157,166,182,198,214,230,253,262,278,294,319,328,344,360,13,27,41,64,67,94,110,121,137,146,167,178,194,217,235,249,265,288,293,311,329,341,363,11,24,36,54,70,82,105,125,143,160,173,178,194,210,235,242,272,279,290,311,327,338,2,2,18,39,62,65,91,105,124,144,151,174,183,199,215,231,247,266,286,304,307,321,346,353,15,19,42,52,79,92,109,122,136,147,168,191,193,209,234,252,268,280,291,309,328,351,355,6,31,45,64,79,95,98,120,143,148,173,187,196,219,235,251,258,283,292,315,334,349,2,8,31,35,49,65,95,112,115,134,150,173,182,198,223,225,243,269,287,303,306,330,344,355,4,20,43,57,78,87,112,128,132,146,169,192,194,210,235,242,258,281,300,307,328,352,361,14,30,45,54,76,85,102,121,135,155,167,188,193,210,236,253,265,277,294,318,321,347,356,8,30,47,59,74,91,110,120,130,154,171,183,200,210,227,244,261,276,291,317,330,337,359,5,28,38,52,74,84,107,126,129,152,164,179,204,216,231,256,271,286,291,306,321,343,1],"rim_fire":[63,74,95,97,120,138,152,175,184,200,209,232,255,271,280,296,317,335,337,1,3,22,35,58,72,90,106,122,131,154,163,191,202,211,234,243,268,273,291,307,321,346,3,13,20,45,54,70,93,109,125,134,157,173,189,205,214,237,253,269,278,303,315,335,338,3,5,18,39,64,71,89,98,125,144,151,167,183,208,215,231,256,272,279,295,309,327,342,361,14,19,42,50,76,83,99,115,140,147,163,179,195,220,234,243,268,275,303,307,330,339,353,6,21,35,55,69,90,108,122,131,149,163,181,197,213,229,245,259,277,293,309,330,350,357,8,24,47,56,67,85,109,127,136,152,168,184,207,216,239,255,271,280,303,311,335,337,362,13,27,34,52,75,91,100,116,139,155,171,180,203,219,235,251,267,276,292,317,324,343,356,1,19,46,64,78,83,110,119,142,158,174,183,206,222,231,247,261,279,302,318,334,341,353,16,32,34,64,73,87,112,128,135,151,167,192,199,215,231,256,263,288,304,320,336,338,359,3,31,44,49,72,85,99,124,133,156,163,179,195,220,227,243,259,284,291,316,321,346,357,6,29,38,63,70,95,102,125,139,150,166,182,198,214,239,246,262,287,303,312,335,340,358,9,25,41,55,68,84,112,114,137,151,169,185,208,224,233,249,258,281,299,318,327,345,355,13,20,43,59,75,82,100,123,132,150,171,187,194,219,228,246,258,276,299,315,327,340,356,5,21,48,55,78,87,103,119,135,151,174,183,206,213,231,254,272,286,302,318,325,352,359,15,31,42,49,65,90,106,120,129,152,166,184,202,209,225,248,264,282,303,316,335,340,365,15,18,38,59,68,93,109,123,139,148,173,180,196,221,228,244,269,285,292,308,322,340,356,15,17,45,63,70,95,111,123,143,157,166,182,207,214,230,244,260,287,294,310,326,342,360,13,32,48,52,70,89,98,128,137,153,169,185,206,224,226,249,265,288,290,313,329,340,359,3,24,37,49,76,83,108,124,133,156,172,181,204,213,236,245,268,277,293,309,325,350,353,6,24,40,63,72,93,104,127,136,150,168,191,200,223,239,248,269,287,296,319,328,344,358,10,17,38,56,72,88,106,127,138,154,161,177,193,209,234,241,257,273,289,307,321,344,362,13,20,45,50,70,93,107,125,134,157,171,180,196,221,228,244,269,281,297,307,333,342,1,1,32,44,61,75,94,99,118,135,154,164,190,195,219,231,255,262,286,291,308,332,339,359,1,25,39,59,78,93,112,124,141,158,175,180,202,219,234,241,268,280,295,312,322,339,354,10,20,40,57,67,84,109,126,141,156,161,186,208,213,228,248,258,278,293,313,328,348,363],"sierra_drought":[56,70,81,99,124,140,154,170,177,202,209,232,250,264,273,296,307,330,339,1,3,22,47,60,71,83,105,126,140,156,161,190,204,211,227,243,259,282,291,307,321,346,357,10,31,42,61,70,93,111,113,134,159,166,191,205,218,237,253,262,278,294,317,333,342,365,4,29,41,52,80,89,100,121,144,148,167,185,201,224,226,249,265,281,297,315,329,338,3,3,17,42,59,74,88,101,124,144,151,165,188,204,213,227,243,268,284,289,319,323,338,360,14,23,35,51,69,95,105,128,142,158,174,181,206,222,231,245,259,277,293,318,334,350,357,8,26,39,56,74,82,97,127,138,150,161,186,207,218,239,248,266,280,291,312,321,337,362,13,18,46,52,73,91,103,127,137,153,173,180,196,221,235,244,258,283,292,306,333,337,356,16,26,46,60,76,94,110,126,137,160,167,185,206,222,231,247,261,274,302,318,334,341,353,9,20,41,50,66,89,112,128,137,146,169,185,201,224,226,242,265,281,297,306,329,338,359,5,27,44,53,71,96,107,113,134,156,170,179,193,211,236,243,259,275,304,316,321,346,357,6,26,42,49,74,95,104,116,131,147,175,191,198,214,230,255,271,276,294,319,321,337,358,6,18,34,57,80,84,100,121,130,151,162,187,196,210,226,242,258,274,290,308,329,338,2,13,30,34,57,75,93,100,123,139,150,164,180,201,212,228,251,267,285,292,310,331,340,363,14,18,48,55,67,82,99,121,135,158,174,183,199,222,229,254,272,286,295,313,329,340,365,14,25,40,49,67,88,106,122,132,158,170,184,195,209,225,241,264,282,303,318,325,346,364,8,28,36,60,77,93,97,122,134,152,173,182,196,221,228,244,269,285,303,308,331,352,354,1,29,43,56,74,91,111,122,143,157,175,191,207,223,232,255,262,278,301,310,335,342,360,11,30,48,49,78,89,112,128,130,151,162,178,194,212,226,251,258,274,290,313,322,352,363,3,22,42,55,70,90,112,115,138,154,174,190,197,213,229,252,261,277,293,309,327,339,362,13,27,44,63,72,82,107,122,129,156,170,186,200,223,239,248,266,273,303,305,335,344,358,15,17,33,61,72,93,104,124,138,154,161,186,195,218,225,241,266,287,289,314,332,339,353,11,26,41,56,77,84,107,120,141,159,166,180,198,214,230,251,260,281,299,309,333,349,3,6,25,39,51,72,96,106,116,142,154,173,180,195,214,238,243,267,281,291,305,332,339,358,1,29,34,56,75,87,112,124,134,158,163,185,202,219,234,253,268,287,292,312,333,339,356,10,22,39,57,67,96,111,126,141,156,176,181,208,213,240,243,270,278,303,308,330,345,363]}};</script>
+<script>"use strict";
+// ===================== Week 7 time-series engine (no DOM) =====================
+(function (global) {
+
+  // ---------- STL: direct port of Cleveland et al. (1990) Fortran (stl.f), jumps = 1 ----------
+  // Arrays below are 0-based; the Fortran uses 1-based x positions, kept here as "xs" values 1..n.
+  function est(y, n, len, ideg, xs, nleft, nright, w, userw, rw) {
+    const range = n - 1; let h = Math.max(xs - nleft, nright - xs);
+    if (len > n) h += Math.floor((len - n) / 2);
+    const h9 = 0.999 * h, h1 = 0.001 * h; let a = 0;
+    for (let j = nleft; j <= nright; j++) {
+      w[j - 1] = 0; const r = Math.abs(j - xs);
+      if (r <= h9) { w[j - 1] = r <= h1 ? 1 : Math.pow(1 - Math.pow(r / h, 3), 3); if (userw) w[j - 1] *= rw[j - 1]; a += w[j - 1]; }
+    }
+    if (a <= 0) return null;
+    for (let j = nleft; j <= nright; j++) w[j - 1] /= a;
+    if (h > 0 && ideg > 0) {
+      a = 0; for (let j = nleft; j <= nright; j++) a += w[j - 1] * j;
+      let b = xs - a, c = 0; for (let j = nleft; j <= nright; j++) c += w[j - 1] * (j - a) * (j - a);
+      if (Math.sqrt(c) > 0.001 * range) { b /= c; for (let j = nleft; j <= nright; j++) w[j - 1] *= (b * (j - a) + 1); }
+    }
+    let ys = 0; for (let j = nleft; j <= nright; j++) ys += w[j - 1] * y[j - 1]; return ys;
+  }
+  function ess(y, n, len, ideg, userw, rw, ys) { // loess smooth of y (length n) into ys
+    if (n < 2) { ys[0] = y[0]; return; }
+    const w = new Float64Array(n);
+    if (len >= n) { for (let i = 1; i <= n; i++) { const v = est(y, n, len, ideg, i, 1, n, w, userw, rw); ys[i - 1] = v === null ? y[i - 1] : v; } return; }
+    const nsh = Math.floor((len + 1) / 2); let nleft = 1, nright = len;
+    for (let i = 1; i <= n; i++) {
+      if (i > nsh && nright !== n) { nleft++; nright++; }
+      const v = est(y, n, len, ideg, i, nleft, nright, w, userw, rw); ys[i - 1] = v === null ? y[i - 1] : v;
+    }
+  }
+  function ss(y, n, np, ns, isdeg, userw, rw, season) { // cycle-subseries smoothing -> season (length n+2np)
+    for (let j = 1; j <= np; j++) {
+      const k = Math.floor((n - j) / np) + 1, w1 = new Float64Array(k), w3 = new Float64Array(k), w2 = new Float64Array(k + 2), sm = new Float64Array(k), w = new Float64Array(k);
+      for (let i = 1; i <= k; i++) { w1[i - 1] = y[(i - 1) * np + j - 1]; if (userw) w3[i - 1] = rw[(i - 1) * np + j - 1]; }
+      ess(w1, k, ns, isdeg, userw, w3, sm); for (let i = 0; i < k; i++) w2[i + 1] = sm[i];
+      let v = est(w1, k, ns, isdeg, 0, 1, Math.min(ns, k), w, userw, w3); w2[0] = v === null ? w2[1] : v;
+      v = est(w1, k, ns, isdeg, k + 1, Math.max(1, k - ns + 1), k, w, userw, w3); w2[k + 1] = v === null ? w2[k] : v;
+      for (let m = 1; m <= k + 2; m++) season[(m - 1) * np + j - 1] = w2[m - 1];
+    }
+  }
+  function ma(x, n, len, ave) { // moving average, output length n-len+1
+    const newn = n - len + 1; let v = 0; for (let i = 0; i < len; i++) v += x[i]; ave[0] = v / len;
+    for (let j = 1; j < newn; j++) { v = v - x[j - 1] + x[j + len - 1]; ave[j] = v / len; }
+  }
+  function fts(x, n, np, trend) { const w = new Float64Array(n); ma(x, n, np, trend); ma(trend, n - np + 1, np, w); ma(w, n - 2 * np + 2, 3, trend); }
+  function stp(y, n, np, ns, nt, nl, isdeg, itdeg, ildeg, nsjump, ni, userw, rw, season, trend) {
+    const w1 = new Float64Array(n + 2 * np), w2 = new Float64Array(n + 2 * np), w3 = new Float64Array(n + 2 * np), L = new Float64Array(n);
+    for (let it = 0; it < ni; it++) {
+      for (let i = 0; i < n; i++) w1[i] = y[i] - trend[i];
+      ss(w1, n, np, ns, isdeg, userw, rw, w2);
+      fts(w2, n + 2 * np, np, w3);
+      ess(w3, n, nl, ildeg, false, rw, L);
+      for (let i = 0; i < n; i++) season[i] = w2[np + i] - L[i];
+      for (let i = 0; i < n; i++) w1[i] = y[i] - season[i];
+      const tr = new Float64Array(n); ess(w1, n, nt, itdeg, userw, rw, tr); trend.set(tr);
+    }
+  }
+  function rwts(y, n, fit, rw) {
+    const r = Float64Array.from(y, (v, i) => Math.abs(v - fit[i])), s = Array.from(r).sort((a, b) => a - b);
+    const mid1 = Math.floor((n + 1) / 2) - 1, mid2 = Math.floor(n / 2);
+    const cmad = 3 * (s[mid1] + s[mid2]), c9 = 0.999 * cmad, c1 = 0.001 * cmad;
+    for (let i = 0; i < n; i++) rw[i] = r[i] <= c1 ? 1 : r[i] <= c9 ? Math.pow(1 - Math.pow(r[i] / cmad, 2), 2) : 0;
+  }
+  const oddUp = v => { v = Math.ceil(v); return v % 2 ? v : v + 1; };
+  // opts: {period, seasonal (odd >=3), trend, lowPass, robust}
+  function stl(y, o) {
+    const n = y.length, np = o.period, ns = o.seasonal || 7;
+    const nt = o.trend || oddUp(1.5 * np / (1 - 1.5 / ns)), nl = o.lowPass || oddUp(np + 0.5);
+    const robust = !!o.robust, ni = o.inner || (robust ? 2 : 5), no = o.outer ?? (robust ? 15 : 0);
+    const season = new Float64Array(n), trend = new Float64Array(n), rw = new Float64Array(n);
+    let userw = false;
+    for (let k = 0; ; k++) {
+      stp(y, n, np, ns, nt, nl, 1, 1, 1, 1, ni, userw, rw, season, trend);
+      if (k >= no) break;
+      const fit = Float64Array.from(season, (s, i) => s + trend[i]); rwts(y, n, fit, rw); userw = true;
+    }
+    if (no <= 0) rw.fill(1);
+    const resid = Float64Array.from(y, (v, i) => v - season[i] - trend[i]);
+    return { season, trend, resid, weights: rw, nt, nl, ns };
+  }
+
+  // ---------- least squares ----------
+  function solveSym(A, b) { // Cholesky with tiny ridge fallback; A: array of Float64Array
+    const n = b.length, L = A.map(r => new Float64Array(n));
+    for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let s = A[i][j]; for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
+      if (i === j) L[i][i] = Math.sqrt(Math.max(s, 1e-12)); else L[i][j] = s / L[j][j]; }
+    const z = new Float64Array(n); for (let i = 0; i < n; i++) { let s = b[i]; for (let k = 0; k < i; k++) s -= L[i][k] * z[k]; z[i] = s / L[i][i]; }
+    const x = new Float64Array(n); for (let i = n - 1; i >= 0; i--) { let s = z[i]; for (let k = i + 1; k < n; k++) s -= L[k][i] * x[k]; x[i] = s / L[i][i]; }
+    return x;
+  }
+  function ols(X, y) { // X: array of rows (Float64Array p)
+    const p = X[0].length, A = []; for (let i = 0; i < p; i++) A.push(new Float64Array(p)); const b = new Float64Array(p);
+    X.forEach((r, t) => { for (let i = 0; i < p; i++) { b[i] += r[i] * y[t]; for (let j = 0; j < p; j++) A[i][j] += r[i] * r[j]; } });
+    const beta = solveSym(A, b), fit = X.map(r => r.reduce((s, v, i) => s + v * beta[i], 0));
+    return { beta, fit, rss: fit.reduce((s, f, t) => s + (y[t] - f) ** 2, 0) };
+  }
+  // design rows: time in years (t = index / period); harmonics k=1..K
+  function harmRow(i, period, K, withTrend, withIntercept) {
+    const r = []; if (withIntercept) r.push(1); if (withTrend) r.push(i / period);
+    for (let k = 1; k <= K; k++) { const a = 2 * Math.PI * k * i / period; r.push(Math.cos(a), Math.sin(a)); } return Float64Array.from(r);
+  }
+  function harmonicFit(y, period, K, idx) { // trend + harmonics; idx optional subset of indices (for gaps)
+    const ii = idx || y.map((_, i) => i), X = ii.map(i => harmRow(i, period, K, true, true)), yy = ii.map(i => y[i]);
+    const o = ols(X, yy), n = y.length, trend = new Float64Array(n), season = new Float64Array(n);
+    for (let i = 0; i < n; i++) { trend[i] = o.beta[0] + o.beta[1] * i / period; const r = harmRow(i, period, K, false, false); let s = 0; for (let j = 0; j < r.length; j++) s += r[j] * o.beta[2 + j]; season[i] = s; }
+    return { beta: o.beta, trend, season, resid: Float64Array.from(y, (v, i) => v - trend[i] - season[i]) };
+  }
+  function classical(y, period) { // centered MA (odd period) + slot means
+    const n = y.length, h = (period - 1) / 2, trend = new Float64Array(n).fill(NaN);
+    for (let i = h; i < n - h; i++) { let s = 0; for (let j = -h; j <= h; j++) s += y[i + j]; trend[i] = s / period; }
+    const sum = new Float64Array(period), cnt = new Float64Array(period);
+    for (let i = 0; i < n; i++) if (!isNaN(trend[i])) { sum[i % period] += y[i] - trend[i]; cnt[i % period]++; }
+    const m = Float64Array.from(sum, (s, k) => s / cnt[k]), mm = m.reduce((a, b) => a + b, 0) / period;
+    const season = Float64Array.from(y, (_, i) => m[i % period] - mm);
+    return { trend, season, resid: Float64Array.from(y, (v, i) => v - trend[i] - season[i]) };
+  }
+
+  // ---------- OLS-CUSUM structural change test (Ploberger & Krämer 1992) ----------
+  // process W(t) = cumsum(e)/(sigma*sqrt(n)); reject stability at 5% if max|W| > 1.358
+  function olsCusum(y, X) {
+    const o = ols(X, y), n = y.length, e = y.map((v, t) => v - o.fit[t]), sig = Math.sqrt(o.rss / (n - X[0].length));
+    const W = new Float64Array(n + 1); for (let t = 0; t < n; t++) W[t + 1] = W[t] + e[t] / (sig * Math.sqrt(n));
+    let mx = 0, at = 0; for (let t = 0; t <= n; t++) if (Math.abs(W[t]) > mx) { mx = Math.abs(W[t]); at = t; }
+    return { W, stat: mx, at, crit: 1.358, reject: mx > 1.358 };
+  }
+
+  // ---------- Bai–Perron: optimal partition by dynamic programming, # breaks by BIC ----------
+  // X rows (p regressors), y; hmin = minimum segment length; maxBreaks
+  function segmentSSR(X, y) { // returns function ssr(i,j) on inclusive [i..j] using prefix sums of X'X, X'y, y'y
+    const n = y.length, p = X[0].length, pxx = [], pxy = [], pyy = new Float64Array(n + 1);
+    let A = new Float64Array(p * p), b = new Float64Array(p); pxx.push(A.slice()); pxy.push(b.slice());
+    for (let t = 0; t < n; t++) { for (let i = 0; i < p; i++) { b[i] += X[t][i] * y[t]; for (let j = 0; j < p; j++) A[i * p + j] += X[t][i] * X[t][j]; } pxx.push(A.slice()); pxy.push(b.slice()); pyy[t + 1] = pyy[t] + y[t] * y[t]; }
+    return function (i, j) {
+      const M = [], v = new Float64Array(p); for (let a = 0; a < p; a++) { const r = new Float64Array(p); for (let c = 0; c < p; c++) r[c] = pxx[j + 1][a * p + c] - pxx[i][a * p + c]; M.push(r); v[a] = pxy[j + 1][a] - pxy[i][a]; }
+      const beta = solveSym(M, v); let fit = 0; for (let a = 0; a < p; a++) fit += beta[a] * v[a];
+      return Math.max(0, pyy[j + 1] - pyy[i] - fit);
+    };
+  }
+  function baiPerron(X, y, hmin, maxBreaks) {
+    const n = y.length, p = X[0].length, ssr = segmentSSR(X, y);
+    const S = []; for (let i = 0; i < n; i++) { const row = new Float64Array(n).fill(Infinity); for (let j = i + hmin - 1; j < n; j++) row[j] = ssr(i, j); S.push(row); }
+    const maxM = Math.min(maxBreaks, Math.floor(n / hmin) - 1);
+    // cost[m][j]: best SSR of y[0..j] with m breaks; arg[m][j]: last segment start
+    const cost = [Float64Array.from(S[0])], arg = [new Int32Array(n).fill(0)];
+    for (let m = 1; m <= maxM; m++) { const c = new Float64Array(n).fill(Infinity), a = new Int32Array(n).fill(-1);
+      for (let j = (m + 1) * hmin - 1; j < n; j++) for (let i = m * hmin; i <= j - hmin + 1; i++) { const v = cost[m - 1][i - 1] + S[i][j]; if (v < c[j]) { c[j] = v; a[j] = i; } }
+      cost.push(c); arg.push(a); }
+    const res = [];
+    for (let m = 0; m <= maxM; m++) { const rss = cost[m][n - 1]; if (!isFinite(rss)) continue;
+      const brk = []; let j = n - 1; for (let mm = m; mm >= 1; mm--) { const i = arg[mm][j]; brk.unshift(i - 1); j = i - 1; } // break = last index of a segment
+      const df = (m + 1) * p + m + 1; res.push({ m, rss, breaks: brk, bic: n * Math.log(rss / n) + df * Math.log(n) }); }
+    let best = res[0]; for (const r of res) if (r.bic < best.bic) best = r;
+    return { best, all: res };
+  }
+  function piecewiseFit(X, y, breaks) { const n = y.length, fit = new Float64Array(n), segs = []; let s = 0;
+    for (const e of breaks.concat([n - 1])) { const o = ols(X.slice(s, e + 1), y.slice(s, e + 1)); for (let t = s; t <= e; t++) fit[t] = o.fit[t - s]; segs.push({ s, e, beta: o.beta }); s = e + 1; }
+    return { fit, segs }; }
+
+  // ---------- BFAST (Verbesselt et al. 2010), harmonic season ----------
+  function bfast(y, o) {
+    const n = y.length, period = o.period, K = o.K || 3, hmin = Math.max(Math.round((o.h || 0.15) * n), period + 2), maxB = o.maxBreaks ?? 5;
+    const Xt = y.map((_, i) => Float64Array.of(1, i / period)), Xs = y.map((_, i) => harmRow(i, period, K, false, false));
+    let St = harmonicFit(y, period, K).season, Tt = new Float64Array(n), tb = [], sb = [], iters = [], prev = "";
+    for (let it = 0; it < (o.maxIter || 5); it++) {
+      const Vt = Array.from(y, (v, i) => v - St[i]), ct = olsCusum(Vt, Xt);
+      tb = ct.reject && maxB > 0 ? baiPerron(Xt, Vt, hmin, maxB).best.breaks : [];
+      Tt = piecewiseFit(Xt, Vt, tb).fit;
+      const Wt = Array.from(y, (v, i) => v - Tt[i]), cs = olsCusum(Wt, Xs);
+      // seasonal breaks: BIC decides directly. (A CUSUM of residuals barely moves when only the seasonal amplitude changes,
+      // because periodic residuals cancel in the cumulative sum.)
+      sb = o.seasonalBreaks !== false && maxB > 0 ? baiPerron(Xs, Wt, hmin, maxB).best.breaks : [];
+      St = piecewiseFit(Xs, Wt, sb).fit;
+      iters.push({ tb: tb.slice(), sb: sb.slice(), cusumT: ct, cusumS: cs });
+      const key = tb.join(",") + "|" + sb.join(","); if (key === prev) break; prev = key;
+    }
+    const Tseg = piecewiseFit(Xt, Array.from(y, (v, i) => v - St[i]), tb);
+    const mags = tb.map(b => Tseg.fit[b + 1] - Tseg.fit[b]); // jump in fitted trend across the break
+    return { trend: Tt, season: St, resid: Float64Array.from(y, (v, i) => v - Tt[i] - St[i]), tb, sb, mags, iters, hmin, segs: Tseg.segs };
+  }
+
+  // ---------- monitoring rule (in the spirit of BFAST Monitor / CCDC) ----------
+  // fit trend+harmonics on [h0, m0), predict after; alarm when `run` consecutive obs fall below pred - z*sd
+  function monitor(y, period, K, h0, m0, z, run) {
+    const idx = []; for (let i = h0; i < m0; i++) idx.push(i);
+    const X = idx.map(i => harmRow(i, period, K, true, true)), o = ols(X, idx.map(i => y[i]));
+    const pred = Float64Array.from(y, (_, i) => harmRow(i, period, K, true, true).reduce((s, v, j) => s + v * o.beta[j], 0));
+    // robust spread of history residuals (1.4826 x MAD) so cloudy outliers don't inflate the band
+    const res = idx.map((i, k) => y[i] - o.fit[k]).map(Math.abs).sort((a, b) => a - b), sd = 1.4826 * res[Math.floor(res.length / 2)];
+    let cnt = 0, alarm = -1; for (let i = m0; i < y.length; i++) { if (y[i] < pred[i] - z * sd) { cnt++; if (cnt >= run) { alarm = i - run + 1; break; } } else cnt = 0; }
+    return { pred, sd, alarm };
+  }
+
+  // ---------- double logistic phenology (lecture form) ----------
+  // v(t) = vmin + vamp * ( 1/(1+exp(m1+m2 t)) - 1/(1+exp(m3+m4 t)) ); here parameterized by sos, rsp, eos, rau:
+  // m1 = sos/rsp, m2 = -1/rsp, m3 = eos/rau, m4 = -1/rau  (sos/eos = inflection days)
+  function dlog(p, t) { return p[0] + p[1] * (1 / (1 + Math.exp((p[2] - t) / p[3])) - 1 / (1 + Math.exp((p[4] - t) / p[5]))); }
+  function nelderMead(f, x0, step, iters) {
+    const n = x0.length; let S = [Float64Array.from(x0)]; for (let i = 0; i < n; i++) { const x = Float64Array.from(x0); x[i] += step[i]; S.push(x); }
+    let F = S.map(f);
+    for (let k = 0; k < iters; k++) {
+      const o = F.map((v, i) => i).sort((a, b) => F[a] - F[b]); S = o.map(i => S[i]); F = o.map(i => F[i]);
+      const c = new Float64Array(n); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) c[j] += S[i][j] / n;
+      const xr = c.map((v, j) => v + (v - S[n][j])), fr = f(xr);
+      if (fr < F[0]) { const xe = c.map((v, j) => v + 2 * (v - S[n][j])), fe = f(xe); if (fe < fr) { S[n] = xe; F[n] = fe; } else { S[n] = xr; F[n] = fr; } }
+      else if (fr < F[n - 1]) { S[n] = xr; F[n] = fr; }
+      else { const xc = c.map((v, j) => v + 0.5 * (S[n][j] - v)), fc = f(xc);
+        if (fc < F[n]) { S[n] = xc; F[n] = fc; } else { for (let i = 1; i <= n; i++) { S[i] = S[i].map((v, j) => S[0][j] + 0.5 * (v - S[0][j])); F[i] = f(S[i]); } } }
+    }
+    let b = 0; for (let i = 1; i <= n; i++) if (F[i] < F[b]) b = i; return { x: S[b], f: F[b] };
+  }
+  // t: day-of-year, v: values. robust: iteratively downweight points below the curve (snow/cloud), like TIMESAT's upper envelope
+  function fitDlog(t, v, robust) {
+    const lo = Math.min(...v), hi = Math.max(...v);
+    let p = Float64Array.of(lo, hi - lo, 120, 8, 290, 8), w = v.map(() => 1);
+    const bounds = p => p[3] < 1 || p[5] < 1 || p[3] > 40 || p[5] > 40 || p[2] < 30 || p[4] > 360 || p[4] - p[2] < 40 || p[1] < 0;
+    for (let pass = 0; pass < (robust ? 4 : 1); pass++) {
+      const f = q => bounds(q) ? 1e9 : t.reduce((s, tt, i) => s + w[i] * (v[i] - dlog(q, tt)) ** 2, 0);
+      let best = null; for (const s0 of [100, 120, 140]) { const q = Float64Array.from(p); q[2] = s0; const r = nelderMead(f, q, [0.05, 0.05, 15, 3, 15, 3], 1500); if (!best || r.f < best.f) best = r; }
+      p = best.x;
+      if (robust) { const r = v.map((x, i) => x - dlog(p, t[i])), s = Math.sqrt(r.reduce((a, b) => a + b * b, 0) / r.length); w = r.map(e => e < -1.0 * s ? 0.05 : 1); }
+    }
+    return { p, sos: p[2], eos: p[4], m: [p[2] / p[3], -1 / p[3], p[4] / p[5], -1 / p[5]], w };
+  }
+
+  const API = { stl, harmonicFit, classical, ols, harmRow, olsCusum, baiPerron, segmentSSR, piecewiseFit, bfast, monitor, dlog, fitDlog, nelderMead };
+  if (typeof module !== "undefined" && module.exports) module.exports = API;
+  global.TS = API;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>"use strict";
+// ===================== Week 7 · Pixels Through Time — app =====================
+const P = 23;                                   // composites per year
+const DATES = DATA.dates, N = DATES.length;
+const YF = DATES.map(d => { const [y, m, dd] = d.split("-").map(Number); const t = Date.UTC(y, m - 1, dd), a = Date.UTC(y, 0, 1), b = Date.UTC(y + 1, 0, 1); return y + (t - a) / (b - a); });
+const SER = {}; for (const k in DATA.series) SER[k] = DATA.series[k].map(v => v / 1e4);
+// MOD13Q1 SummaryQA: 0 good, 1 marginal, 2 snow/ice, 3 cloudy. Optional screening: flagged values (2, 3) are
+// replaced by linear interpolation between the nearest unflagged neighbours (STL and BFAST need a gap-free series).
+const QA = DATA.qa || {}; let SCREEN = false; const SCR = {};
+function ser(k) {
+  if (!SCREEN || !QA[k]) return SER[k]; if (SCR[k]) return SCR[k];
+  const y = SER[k], q = QA[k], ok = y.map((_, i) => q[i] < 2), out = y.slice(), n = y.length;
+  for (let i = 0; i < n; i++) if (!ok[i]) { let a = i - 1, b = i + 1; while (a >= 0 && !ok[a]) a--; while (b < n && !ok[b]) b++;
+    out[i] = a < 0 ? y[b] : b >= n ? y[a] : y[a] + (y[b] - y[a]) * (i - a) / (b - a); }
+  return (SCR[k] = out);
+}
+const QCOL = ["#63d29b", "#e9b64b", "#9ecbff", "#e88888"], QNAME = ["good", "marginal", "snow/ice", "cloudy"];
+function setScreen(v) { SCREEN = v; document.querySelectorAll(".scr-chk").forEach(e => e.checked = v); refreshAll(); }
+// Edit coordinates here. lat/lon = MODIS pixel used in the Earth Engine export.
+const SITES = {
+  shenandoah: { name: "Shenandoah National Park, Virginia", short: "Shenandoah", lat: 38.47, lon: -78.45, z: 15,
+    story: "<p>Deciduous hardwood forest on the Blue Ridge. Leaves come out in spring and fall off in autumn, and nothing major happened to this forest in 26 years. This is the textbook seasonal cycle: winter NDVI near 0.45 (bare branches over leaf litter), summer near 0.9.</p><p style='margin:0'>The occasional plunge toward 0.1 in winter is <b>snow</b>, not the forest.</p>" },
+  honey_island: { name: "Honey Island Swamp, Pearl River, Louisiana", short: "Honey Island", lat: 30.33, lon: -89.66, z: 14,
+    story: "<p>Bottomland hardwood and cypress–tupelo swamp between the Pearl and West Pearl rivers, about 55 km northeast of the flooded city in the classification module. Katrina's final landfall on 29 August 2005 was at the mouth of the Pearl River, and its winds stripped leaves and snapped trees across this basin.</p><p>Find 2005. The pixel read 0.82 on 25 August, before landfall, and <b>0.50 on 11 September</b>, four days after the Landsat image you classified. It stayed low that autumn, then leafed out normally in spring 2006.</p><p style='margin:0'>Run BFAST on this pixel later. Real damage that lasts one season is not the same as a lasting break in the trend.</p>" },
+  rondonia: { name: "Rondônia, Brazil (southwestern Amazon)", short: "Rondônia", lat: -9.75, lon: -62.75, z: 9, approx: true,
+    story: "<p>This pixel was picked automatically: closed-canopy forest in 2000 that the Hansen Global Forest Change map records as cleared between 2005 and 2008. Forest became pasture. NDVI drops and never returns, and the dry-season dip gets deeper, because grass responds to the dry season much more than rainforest does.</p><p style='margin:0'>The many sharp dips in every year are <b>clouds</b>. This is the wet tropics.</p>" },
+  rim_fire: { name: "Rim Fire, Stanislaus National Forest, California", short: "Rim Fire", lat: 37.87, lon: -119.95, z: 15,
+    story: "<p>Mixed-conifer forest that burned in the 2013 Rim Fire, which grew to more than 250,000 acres between August and October 2013 in and next to Yosemite. Before the fire: evergreen conifers, high NDVI and almost no seasonal cycle. After: a sudden drop, then slow regrowth of shrubs and grasses.</p><p style='margin:0'>Notice that a seasonal cycle <b>appears</b> after the fire. The new vegetation greens up and dries out every year; the old conifers did not.</p>" },
+  sierra_drought: { name: "Sierra National Forest, southern Sierra Nevada, California", short: "Sierra", lat: 37.10, lon: -119.28, z: 15, summerPeaks: true,
+    story: "<p>Conifer forest in the southern Sierra Nevada, at an elevation where snow covers the ground most winters. The deep winter dips are <b>snow</b>, not the trees.</p><p>For drought, ignore winter and watch the summer values (orange bars: the June–September median of each year, snow and cloud removed). From 2000 to 2006 they sat near 0.71. They fell to about 0.62–0.65 during the shorter 2007–2009 drought and recovered in the wet years 2010–2011. The 2012–2016 drought, which together with bark beetles killed more than 100 million trees in California's forests, most of them in the southern Sierra, pulled them down to about 0.65, and they stayed low through 2022. They came back to about 0.71 only in 2023, after a very snowy winter.</p><p style='margin:0'>The drought signal is much smaller than a fire's, and smaller than the snow dips, but it is there. A 250 m pixel mixes dead and living trees, so partial die-off lowers NDVI instead of erasing it.</p>" },
+};
+const SITE_KEYS = Object.keys(SITES).filter(k => SER[k]);
+const $ = id => document.getElementById(id);
+let SCORE = 0; function setScore(v) { SCORE = v; document.querySelectorAll(".score-val").forEach(e => e.textContent = SCORE); }
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const doyToDate = d => { const t = new Date(Date.UTC(2021, 0, 1) + (Math.round(d) - 1) * 864e5); return MONTHS[t.getUTCMonth()] + " " + t.getUTCDate(); };
+const yfToLabel = yf => { const y = Math.floor(yf), m = Math.min(11, Math.floor((yf - y) * 12)); return MONTHS[m] + " " + y; };
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+
+// ---------- canvas helpers (HiDPI; drawing in logical units) ----------
+function ctxOf(cv) {
+  const dpr = window.devicePixelRatio || 1; if (!cv.dataset.w) { cv.dataset.w = cv.width; cv.dataset.h = cv.height; }
+  const w = +cv.dataset.w, h = +cv.dataset.h; if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); c.W = w; c.H = h; return c;
+}
+const INK2 = "rgba(180,190,180,0.8)", GRID = "rgba(150,160,150,0.12)", FRAME = "rgba(150,160,150,0.35)";
+const X0 = 2000, X1 = 2026;
+// panel: returns mappers; x in year-fraction unless opt.xr given
+function panel(c, x, y, w, h, ymin, ymax, label, opt) {
+  opt = opt || {}; const xr = opt.xr || [X0, X1];
+  const X = v => x + (v - xr[0]) / (xr[1] - xr[0]) * w, Y = v => y + (1 - (v - ymin) / (ymax - ymin)) * h;
+  c.strokeStyle = FRAME; c.lineWidth = 1; c.strokeRect(x, y, w, h);
+  c.font = "11px 'IBM Plex Mono',monospace"; c.fillStyle = INK2; c.textAlign = "right";
+  for (const t of opt.yt || [ymin, ymax]) { c.strokeStyle = GRID; c.beginPath(); c.moveTo(x, Y(t)); c.lineTo(x + w, Y(t)); c.stroke(); c.fillText(Number.isInteger(t) ? String(t) : String(+t.toFixed(2)), x - 5, Y(t) + 4); }
+  if (opt.zero) { c.strokeStyle = "rgba(200,210,200,0.3)"; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, Y(0)); c.lineTo(x + w, Y(0)); c.stroke(); c.setLineDash([]); }
+  if (label) { c.textAlign = "left"; c.fillStyle = "rgba(210,220,210,0.9)"; c.font = "12px 'Inter',sans-serif"; c.fillText(label, x + 8, y + 15); }
+  if (opt.xticks !== false) { c.font = "11px 'IBM Plex Mono',monospace"; c.fillStyle = INK2; c.textAlign = "center";
+    const step = opt.xstep || 5; for (let v = Math.ceil(xr[0] / step) * step; v <= xr[1]; v += step) { c.strokeStyle = GRID; c.beginPath(); c.moveTo(X(v), y); c.lineTo(X(v), y + h); c.stroke(); if (opt.xlabels) c.fillText(opt.fmt ? opt.fmt(v) : v, X(v), y + h + 14); } }
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.restore();
+  return { X, Y, x, y, w, h };
+}
+function line(c, M, xs, ys, col, lw, dash) { c.save(); c.beginPath(); c.rect(M.x, M.y, M.w, M.h); c.clip(); c.strokeStyle = col; c.lineWidth = lw || 1.5; c.setLineDash(dash || []);
+  c.beginPath(); let on = false; for (let i = 0; i < xs.length; i++) { const v = ys[i]; if (v === null || isNaN(v)) { on = false; continue; } const px = M.X(xs[i]), py = M.Y(v); on ? c.lineTo(px, py) : c.moveTo(px, py); on = true; } c.stroke(); c.restore(); }
+function dots(c, M, xs, ys, col, r, cols) { c.save(); c.beginPath(); c.rect(M.x - 3, M.y - 3, M.w + 6, M.h + 6); c.clip();
+  for (let i = 0; i < xs.length; i++) { if (isNaN(ys[i])) continue; c.fillStyle = cols ? cols[i] : col; c.beginPath(); c.arc(M.X(xs[i]), M.Y(Math.max(M.ymin ?? -9, ys[i])), r || 1.8, 0, 7); c.fill(); } c.restore(); }
+function vline(c, M, xv, col, dash, lw) { c.strokeStyle = col; c.lineWidth = lw || 1.5; c.setLineDash(dash || []); c.beginPath(); c.moveTo(M.X(xv), M.y); c.lineTo(M.X(xv), M.y + M.h); c.stroke(); c.setLineDash([]); }
+
+// ---------- SITES ----------
+let CUR_SITE = SITE_KEYS[0];
+function refreshAll() { renderSites(); renderDec(); runBfast(); runMonitor(); }
+function renderSites() {
+  $("site-btns").innerHTML = SITE_KEYS.map(k => `<button class="modebtn${k === CUR_SITE ? " on" : ""}" data-s="${k}">${SITES[k].short}</button>`).join("");
+  document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { CUR_SITE = b.dataset.s; renderSites(); });
+  const S = SITES[CUR_SITE]; $("site-title").textContent = S.name; $("site-story").innerHTML = S.story;
+  // Google Maps satellite view (t=k). Embeds work on a normal web page (GitHub Pages, or the file opened in a browser);
+  // some previewers block third-party frames, so a plain link is always shown underneath as a fallback.
+  const src = `https://www.google.com/maps?q=${S.lat},${S.lon}&t=k&z=${S.z}&hl=en&output=embed`;
+  const link = `https://www.google.com/maps/@?api=1&map_action=map&center=${S.lat},${S.lon}&zoom=${S.z}&basemap=satellite`;
+  const fr = $("site-map").querySelector("iframe");
+  if (!fr || fr.dataset.src !== src) $("site-map").innerHTML = `<iframe class="mapframe" loading="eager" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Satellite view of ${S.short}" data-src="${src}" src="${src}"></iframe>` +
+    `<a class="maplink" href="${link}" target="_blank" rel="noopener">Open this location in Google Maps (satellite) ↗</a>`;
+  $("site-coord").textContent = S.approx ? `General area only (${S.lat.toFixed(2)}, ${S.lon.toFixed(2)}). The exact pixel location will be added.` : `Pin: ${S.lat.toFixed(4)}, ${S.lon.toFixed(4)}. A MODIS pixel is about 250 m across, a bit more than two football fields.`;
+  const c = ctxOf($("cv-site")), M = panel(c, 48, 10, c.W - 60, c.H - 36, 0, 1, null, { yt: [0, 0.25, 0.5, 0.75, 1], xlabels: true });
+  const q = QA[CUR_SITE], ys = ser(CUR_SITE);
+  line(c, M, YF, ys, "rgba(99,210,155,0.45)", 1);
+  if (q && !SCREEN) dots(c, M, YF, SER[CUR_SITE], null, 2, q.map(v => QCOL[v]));
+  else if (q) { dots(c, M, YF, SER[CUR_SITE], "rgba(160,170,160,0.35)", 1.6); dots(c, M, YF, ys, null, 2, q.map(v => v < 2 ? QCOL[v] : "#ffffff")); }
+  else dots(c, M, YF, SER[CUR_SITE], "#63d29b", 1.8);
+  if (SITES[CUR_SITE].summerPeaks) { // June–September median per year (QA-screened values)
+    const y2 = ser(CUR_SITE), qq = QA[CUR_SITE];
+    for (let yr = 2000; yr <= 2025; yr++) { const v = []; DATES.forEach((d, i) => { const m = +d.slice(5, 7); if (+d.slice(0, 4) === yr && m >= 6 && m <= 9 && (!qq || qq[i] < 2)) v.push(y2[i]); });
+      if (!v.length) continue; v.sort((a, b) => a - b); const med = v[Math.floor(v.length / 2)];
+      line(c, M, [yr + 5 / 12, yr + 9 / 12], [med, med], "#ff7a45", 3.5); } }
+  if (q && $("site-qa")) { const cnt = [0, 0, 0, 0]; q.forEach(v => cnt[v]++);
+    $("site-qa").innerHTML = QNAME.map((nm, v) => `<span><i class="sw" style="background:${QCOL[v]}"></i>${nm} ${cnt[v]}</span>`).join("") + (SCREEN ? '<span><i class="sw" style="background:#fff"></i>filled by interpolation (grey: original value)</span>' : "") +
+      (SITES[CUR_SITE].summerPeaks ? '<span><i class="sw" style="background:#ff7a45"></i>June–September median</span>' : "") +
+      `<label style="margin-left:auto;cursor:pointer"><input type="checkbox" class="scr-chk"${SCREEN ? " checked" : ""}> screen snow &amp; cloud</label>`;
+    $("site-qa").querySelector(".scr-chk").onchange = e => setScreen(e.target.checked); }
+  c.save(); c.translate(12, M.y + M.h / 2); c.rotate(-Math.PI / 2); c.textAlign = "center"; c.fillStyle = INK2; c.fillText("NDVI", 0, 0); c.restore();
+}
+
+// ---------- BUILD ----------
+const B = { trend: 0, amp: 0.2, noise: 0.02, dips: 5, byr: 2013, bmag: 0, seed: 1 };
+const BSL = [["trend", "Trend (NDVI per decade)", -0.3, 0.3, 0.01], ["amp", "Seasonal half-amplitude", 0, 0.3, 0.01], ["noise", "Noise σ", 0, 0.08, 0.005], ["dips", "Cloud/snow dips (% of values)", 0, 25, 1], ["byr", "Break year", 2002, 2024, 0.25], ["bmag", "Break size", -0.4, 0.2, 0.01]];
+function renderBuild() {
+  const r = rng(B.seed), T = [], S = [], E = [], Y = [];
+  for (let i = 0; i < N; i++) { const t = YF[i];
+    T.push(0.6 + B.trend * (t - 2000) / 10 + (t >= B.byr ? B.bmag : 0));
+    S.push(B.amp * -Math.cos(2 * Math.PI * (t - Math.floor(t) - 0.04)));
+    let e = B.noise * gauss(r); if (r() * 100 < B.dips) e -= 0.15 + 0.35 * r(); E.push(e); Y.push(T[i] + S[i] + E[i]); }
+  const c = ctxOf($("cv-build")), w = c.W - 60, h1 = 190, h = 100, gap = 18;
+  let y0 = 8; const M1 = panel(c, 48, y0, w, h1, 0, 1.1, "Y = T + S + e  (what the satellite sees)", { yt: [0, 0.5, 1] }); line(c, M1, YF, Y, "rgba(99,210,155,0.5)", 1); dots(c, M1, YF, Y, "#63d29b", 1.6);
+  y0 += h1 + gap; const M2 = panel(c, 48, y0, w, h, 0, 1.1, "T  trend", { yt: [0, 0.5, 1] }); line(c, M2, YF, T, "#e9b64b", 2);
+  y0 += h + gap; const M3 = panel(c, 48, y0, w, h, -0.35, 0.35, "S  season", { yt: [-0.3, 0, 0.3], zero: true }); line(c, M3, YF, S, "#6fb6ff", 1.3);
+  y0 += h + gap; const M4 = panel(c, 48, y0, w, h, -0.55, 0.2, "e  remainder", { yt: [-0.5, 0], zero: true, xlabels: true }); dots(c, M4, YF, E, "#c9a0ff", 1.5);
+}
+function buildSliders() {
+  $("b-sliders").innerHTML = BSL.map(([k, l, mn, mx, st]) => `<div class="sld-row"><span>${l}</span><span class="val mono" id="b-${k}-v">${B[k]}</span></div><input type="range" id="b-${k}" min="${mn}" max="${mx}" step="${st}" value="${B[k]}">`).join("");
+  BSL.forEach(([k]) => { $("b-" + k).oninput = e => { B[k] = +e.target.value; $("b-" + k + "-v").textContent = k === "byr" ? yfToLabel(B[k]) : B[k]; renderBuild(); }; });
+  $("b-byr-v").textContent = yfToLabel(B.byr);
+}
+
+// ---------- DECOMPOSE ----------
+const DEC = { site: "shenandoah", method: "stl", ns: 7, robust: true, K: 3 };
+const DINFO = {
+  classical: ["A centered 23-point moving average (exactly one year) gives the trend. The seasonal pattern is the average of each of the 23 calendar slots after the trend is removed. Simple, but every year gets the same seasonal shape, and the trend is missing for the first and last half-year.",
+    "Moving averages are pulled down by every snow or cloud dip inside the window. The seasonal pattern is fixed, so when a season really changes (pasture replacing forest, shrubs after a fire), the difference piles up in the remainder."],
+  harmonic: ["Fits one straight-line trend plus K sine/cosine pairs with a one-year period, by least squares. All 26 years are described by 2 + 2K numbers. Smooth and compact, but a single straight line cannot follow a sudden disturbance.",
+    "Model: Y<sub>t</sub> = a + b·t + Σ<sub>k=1..K</sub> [c<sub>k</sub> cos(2πkt) + d<sub>k</sub> sin(2πkt)], with t in years. One harmonic is a pure sine wave. More harmonics allow a sharper spring and a flatter summer. This is the season model inside BFAST, and CCDC uses the same idea."],
+  stl: ["Seasonal–Trend decomposition using Loess. It alternates between smoothing each calendar slot across the years (to get the season) and smoothing the series after the season is removed (to get the trend). The season can evolve from year to year. The robust option downweights outliers such as snow and cloud.",
+    "The seasonal window is counted in years: 7 means each calendar slot is smoothed over about 7 neighboring years, and a very large window makes the season nearly fixed. The trend window follows the standard rule (next odd number ≥ 1.5·23 / (1 − 1.5/window)). This code is a line-by-line port of Cleveland et al. (1990) and matches Python's statsmodels STL to 10⁻¹⁴."],
+};
+function renderDecParams() {
+  let h = "";
+  if (DEC.method === "stl") h = `<div class="sld-row"><span>Seasonal window (years)</span><span class="val mono" id="d-ns-v">${DEC.ns}</span></div><input type="range" id="d-ns" min="3" max="51" step="2" value="${DEC.ns}">
+    <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="d-rob" ${DEC.robust ? "checked" : ""}> robust (downweight outliers)</label><div class="small" id="d-nt"></div>`;
+  if (DEC.method === "harmonic") h = `<div class="sld-row"><span>Harmonics K</span><span class="val mono" id="d-k-v">${DEC.K}</span></div><input type="range" id="d-k" min="1" max="6" step="1" value="${DEC.K}">`;
+  $("d-params").innerHTML = h; $("d-info").innerHTML = DINFO[DEC.method][0]; $("d-deeper").innerHTML = DINFO[DEC.method][1];
+  if ($("d-ns")) $("d-ns").oninput = e => { DEC.ns = +e.target.value; $("d-ns-v").textContent = DEC.ns; renderDec(); };
+  if ($("d-rob")) $("d-rob").onchange = e => { DEC.robust = e.target.checked; renderDec(); };
+  if ($("d-k")) $("d-k").oninput = e => { DEC.K = +e.target.value; $("d-k-v").textContent = DEC.K; renderDec(); };
+}
+function decompose(y) {
+  if (DEC.method === "classical") return TS.classical(y, P);
+  if (DEC.method === "harmonic") return TS.harmonicFit(y, P, DEC.K);
+  const r = TS.stl(y, { period: P, seasonal: DEC.ns, robust: DEC.robust }); if ($("d-nt")) $("d-nt").textContent = `trend window ${r.nt} composites (${(r.nt / P).toFixed(1)} yr), low-pass ${r.nl}`; return r;
+}
+function renderDec() {
+  const y = ser(DEC.site), r = decompose(y), fit = y.map((_, i) => r.trend[i] + r.season[i]);
+  const c = ctxOf($("cv-dec")), w = c.W - 60, gap = 18; let y0 = 8;
+  const M1 = panel(c, 48, y0, w, 180, 0, 1.05, "data and trend + season", { yt: [0, 0.5, 1] }); dots(c, M1, YF, y, "rgba(99,210,155,0.8)", 1.6); line(c, M1, YF, fit, "#ffffff", 1.2);
+  y0 += 180 + gap; const M2 = panel(c, 48, y0, w, 110, 0.2, 1.0, "trend", { yt: [0.2, 0.6, 1.0] }); line(c, M2, YF, Array.from(r.trend), "#e9b64b", 2.2);
+  y0 += 110 + gap; const M3 = panel(c, 48, y0, w, 110, -0.4, 0.4, "season", { yt: [-0.4, 0, 0.4], zero: true }); line(c, M3, YF, Array.from(r.season), "#6fb6ff", 1.3);
+  y0 += 110 + gap; const M4 = panel(c, 48, y0, w, 120, -0.7, 0.3, "remainder", { yt: [-0.6, 0, 0.3], zero: true, xlabels: true });
+  const wts = r.weights, cols = wts ? Array.from(wts, v => v < 0.5 ? "#e88" : "#c9a0ff") : null; dots(c, M4, YF, Array.from(r.resid), "#c9a0ff", 1.6, cols);
+  if (wts && DEC.robust && DEC.method === "stl") { c.fillStyle = "#e88"; c.font = "11px 'Inter',sans-serif"; c.textAlign = "right"; c.fillText("red: points the robust fit downweighted", M4.x + M4.w - 6, M4.y + 14); }
+  const rr = Array.from(r.resid).filter(v => !isNaN(v)), m = rr.reduce((a, b) => a + b, 0) / rr.length; $("d-rsd").textContent = Math.sqrt(rr.reduce((a, b) => a + (b - m) ** 2, 0) / rr.length).toFixed(3);
+  const tv = Array.from(r.trend).filter(v => !isNaN(v)); $("d-tch").textContent = ((tv[tv.length - 1] - tv[0]) >= 0 ? "+" : "") + (tv[tv.length - 1] - tv[0]).toFixed(2);
+}
+
+// ---------- PHENOLOGY ----------
+const PH = { year: 2015, p: null, fits: {} };
+const PSL = [[0, "Winter NDVI (v_min)", 0, 0.8, 0.005], [1, "Amplitude (v_amp)", 0, 0.8, 0.005], [2, "SOS (day of year)", 60, 200, 1], [3, "Green-up rate (days)", 1, 30, 0.5], [4, "EOS (day of year)", 220, 340, 1], [5, "Leaf-fall rate (days)", 1, 30, 0.5]];
+function yearIdx(yr) { const ii = []; for (let i = 0; i < N; i++) if (+DATES[i].slice(0, 4) === yr) ii.push(i); return ii; }
+function fitYear(yr, robust) { const ii = yearIdx(yr), y = SER.shenandoah; return TS.fitDlog(ii.map(i => DATA.doy[i]), ii.map(i => y[i]), robust); }
+function renderPhenSliders() {
+  $("p-sliders").innerHTML = PSL.map(([k, l, mn, mx, st]) => `<div class="sld-row"><span>${l}</span><span class="val mono" id="p${k}-v"></span></div><input type="range" id="p${k}" min="${mn}" max="${mx}" step="${st}">`).join("");
+  PSL.forEach(([k]) => $("p" + k).oninput = e => { PH.p[k] = +e.target.value; PH.w = null; syncPhen(); });
+}
+function syncPhen() {
+  PSL.forEach(([k]) => { $("p" + k).value = PH.p[k]; $("p" + k + "-v").textContent = k === 2 || k === 4 ? Math.round(PH.p[k]) : (+PH.p[k]).toFixed(k === 3 || k === 5 ? 1 : 2); });
+  $("p-sos").textContent = `DOY ${Math.round(PH.p[2])} · ${doyToDate(PH.p[2])}`; $("p-eos").textContent = `DOY ${Math.round(PH.p[4])} · ${doyToDate(PH.p[4])}`;
+  const m1 = PH.p[2] / PH.p[3], m2 = -1 / PH.p[3], m3 = PH.p[4] / PH.p[5], m4 = -1 / PH.p[5];
+  $("p-eq").innerHTML = `v(t) = ${PH.p[0].toFixed(2)} + ${PH.p[1].toFixed(2)} · ( 1/(1+e<sup>${m1.toFixed(2)} ${m2 < 0 ? "−" : "+"} ${Math.abs(m2).toFixed(3)}t</sup>) − 1/(1+e<sup>${m3.toFixed(2)} ${m4 < 0 ? "−" : "+"} ${Math.abs(m4).toFixed(3)}t</sup>) )&nbsp;&nbsp;<span style="color:var(--ink3)">m₁…m₄ = ${m1.toFixed(2)}, ${m2.toFixed(3)}, ${m3.toFixed(2)}, ${m4.toFixed(3)}</span>`;
+  drawPhen();
+}
+function drawPhen() {
+  const ii = yearIdx(PH.year), y = SER.shenandoah, c = ctxOf($("cv-phen"));
+  const M = panel(c, 48, 10, c.W - 60, c.H - 36, 0, 1, `Shenandoah ${PH.year}`, { xr: [0, 366], xstep: 30.5, xlabels: true, fmt: v => MONTHS[Math.round(v / 30.5)] || "", yt: [0, 0.25, 0.5, 0.75, 1] });
+  const t = []; const v = []; for (let d = 1; d <= 366; d += 2) { t.push(d); v.push(TS.dlog(PH.p, d)); }
+  vline(c, M, PH.p[2], "rgba(99,210,155,0.7)", [4, 3]); vline(c, M, PH.p[4], "rgba(233,182,75,0.7)", [4, 3]);
+  line(c, M, t, v, "#ffffff", 2);
+  const w = PH.w; ii.forEach((i, k) => { const down = w && w[k] < 0.5; c.beginPath(); c.arc(M.X(DATA.doy[i]), M.Y(y[i]), 4, 0, 7); if (down) { c.strokeStyle = "#e88"; c.lineWidth = 1.5; c.stroke(); } else { c.fillStyle = "#63d29b"; c.fill(); } });
+  if (w && w.some(x => x < 0.5)) { c.fillStyle = "#e88"; c.font = "11px 'Inter',sans-serif"; c.textAlign = "right"; c.fillText("open red circles: ignored as snow/cloud dips", M.x + M.w - 8, M.y + 16); }
+}
+function doFit() { const f = fitYear(PH.year, $("p-robust").checked); PH.p = Array.from(f.p); PH.w = f.w; syncPhen(); }
+function drawSOS() {
+  const yrs = [], sos = []; for (let yr = 2001; yr <= 2025; yr++) { if (!PH.fits[yr]) PH.fits[yr] = fitYear(yr, true); yrs.push(yr); sos.push(PH.fits[yr].sos); }
+  const n = yrs.length, mx = yrs.reduce((a, b) => a + b, 0) / n, my = sos.reduce((a, b) => a + b, 0) / n;
+  const b = yrs.reduce((s, x, i) => s + (x - mx) * (sos[i] - my), 0) / yrs.reduce((s, x) => s + (x - mx) ** 2, 0);
+  const c = ctxOf($("cv-sos")), M = panel(c, 48, 10, c.W - 60, c.H - 36, 95, 150, null, { xr: [2000.5, 2025.5], yt: [100, 125, 150], xlabels: true });
+  line(c, M, [2001, 2025], [my + b * (2001 - mx), my + b * (2025 - mx)], "rgba(233,182,75,0.8)", 1.5, [5, 4]);
+  line(c, M, yrs, sos, "rgba(99,210,155,0.4)", 1);
+  yrs.forEach((yr, i) => { c.fillStyle = yr === PH.year ? "#ffffff" : "#63d29b"; c.beginPath(); c.arc(M.X(yr), M.Y(sos[i]), yr === PH.year ? 5 : 3.5, 0, 7); c.fill(); });
+  const e = sos.indexOf(Math.min(...sos)), l = sos.indexOf(Math.max(...sos));
+  $("p-sos-note").innerHTML = `Earliest: ${yrs[e]} (${doyToDate(sos[e])}). Latest: ${yrs[l]} (${doyToDate(sos[l])}). That is ${Math.round(sos[l] - sos[e])} days apart at one pixel. The dashed line is the least-squares trend, ${(b * 10).toFixed(1)} days per decade. With year-to-year swings this large, 25 years is a short record for detecting a trend. The lecture's "warmer = earlier" is easier to see by comparing individual warm and cool springs.`;
+}
+
+// ---------- BFAST ----------
+const BF = { site: "rim_fire", h: 0.15, mb: 5, K: 3, res: null, h0: 2000, m0: 2005, z: 3, run: 3 };
+function runBfast() {
+  const y = ser(BF.site), t0 = performance.now(); const r = TS.bfast(y, { period: P, K: BF.K, h: BF.h, maxBreaks: BF.mb }); BF.res = r;
+  const last = r.iters[r.iters.length - 1], ct = r.iters[0].cusumT;
+  let log = `Iterations: ${r.iters.length}  (${(performance.now() - t0).toFixed(0)} ms)\nOLS-CUSUM on V = Y − S: max |W| = ${ct.stat.toFixed(2)} ${ct.reject ? "> 1.358 → breaks likely" : "≤ 1.358 → no evidence of a trend break"}\n`;
+  log += r.tb.length ? "Trend breaks:\n" + r.tb.map((b, i) => `  ${yfToLabel(YF[b + 1])}  jump ${r.mags[i] >= 0 ? "+" : ""}${r.mags[i].toFixed(2)} NDVI`).join("\n") : "Trend breaks: none";
+  log += "\n" + (r.sb.length ? "Seasonal breaks:\n" + r.sb.map(b => `  ${yfToLabel(YF[b + 1])}`).join("\n") : "Seasonal breaks: none");
+  $("f-log").textContent = log; drawBfast();
+}
+function drawBfast() {
+  const y = ser(BF.site), r = BF.res, c = ctxOf($("cv-bfast")), w = c.W - 60, gap = 16; let y0 = 8;
+  const fit = y.map((_, i) => r.trend[i] + r.season[i]);
+  const breaks = M => { r.tb.forEach(b => vline(c, M, (YF[b] + YF[b + 1]) / 2, "rgba(232,136,136,0.9)", [5, 3])); r.sb.forEach(b => vline(c, M, (YF[b] + YF[b + 1]) / 2, "rgba(233,182,75,0.9)", [2, 3])); };
+  const M1 = panel(c, 48, y0, w, 170, 0, 1.05, `${SITES[BF.site].short}: data and fitted trend + season`, { yt: [0, 0.5, 1] }); breaks(M1); dots(c, M1, YF, y, "rgba(99,210,155,0.8)", 1.5); line(c, M1, YF, fit, "#ffffff", 1.2);
+  y0 += 170 + gap; const M2 = panel(c, 48, y0, w, 110, 0.2, 1.0, "trend T (piecewise linear)", { yt: [0.2, 0.6, 1.0] }); breaks(M2); line(c, M2, YF, Array.from(r.trend), "#e9b64b", 2.2);
+  y0 += 110 + gap; const M3 = panel(c, 48, y0, w, 100, -0.4, 0.4, "season S (piecewise harmonic)", { yt: [-0.4, 0, 0.4], zero: true }); breaks(M3); line(c, M3, YF, Array.from(r.season), "#6fb6ff", 1.3);
+  y0 += 100 + gap; const M4 = panel(c, 48, y0, w, 100, -0.7, 0.3, "remainder e", { yt: [-0.6, 0, 0.3], zero: true }); dots(c, M4, YF, Array.from(r.resid), "#c9a0ff", 1.5);
+  y0 += 100 + gap; const W = r.iters[0].cusumT.W, xs = [YF[0]].concat(YF);
+  const M5 = panel(c, 48, y0, w, 150, -4.5, 4.5, "OLS-CUSUM process of V = Y − S (first iteration)", { yt: [-4, -1.358, 0, 1.358, 4], xlabels: true });
+  [1.358, -1.358].forEach(v => line(c, M5, [X0, X1], [v, v], "rgba(232,136,136,0.8)", 1.2, [5, 3])); line(c, M5, xs, Array.from(W), "#ffffff", 1.6);
+  c.fillStyle = "rgba(232,136,136,0.9)"; c.font = "11px 'Inter',sans-serif"; c.textAlign = "right"; c.fillText("5% boundary ±1.358", M5.x + M5.w - 6, M5.y + 14);
+  c.textAlign = "right"; c.fillStyle = "rgba(232,136,136,0.95)"; c.fillText("- - - trend break", M1.x + M1.w - 120, M1.y + 14); c.fillStyle = "rgba(233,182,75,0.95)"; c.fillText("······ seasonal break", M1.x + M1.w - 8, M1.y + 14);
+}
+function hminText() { const n = Math.max(Math.round(BF.h * N), P + 2); $("f-h-yrs").textContent = `= ${n} observations (${(n / P).toFixed(1)} years)`; }
+function runMonitor() {
+  const y = ser(BF.site), h0 = Math.max(0, YF.findIndex(v => v >= BF.h0)), m0 = YF.findIndex(v => v >= BF.m0);
+  const c = ctxOf($("cv-mon")), M = panel(c, 48, 10, c.W - 60, c.H - 36, 0, 1.05, null, { yt: [0, 0.5, 1], xlabels: true });
+  if (m0 - h0 < 2 * P) { $("m-msg").innerHTML = '<span style="color:var(--bad)">The stable history needs at least two years.</span>'; return; }
+  const r = TS.monitor(y, P, 3, h0, m0, BF.z, BF.run);
+  c.fillStyle = "rgba(111,182,255,0.08)"; c.fillRect(M.X(YF[h0]), M.y, M.X(YF[m0]) - M.X(YF[h0]), M.h);
+  const lo = Array.from(r.pred, (v, i) => i >= h0 ? v - BF.z * r.sd : NaN), pr = Array.from(r.pred, (v, i) => i >= h0 ? v : NaN);
+  line(c, M, YF, pr, "rgba(255,255,255,0.8)", 1.2); line(c, M, YF, lo, "rgba(232,136,136,0.8)", 1.2, [4, 3]);
+  const cols = y.map((v, i) => i < h0 ? "rgba(150,160,150,0.4)" : i >= m0 && v < r.pred[i] - BF.z * r.sd ? "#e88" : "#63d29b"); dots(c, M, YF, y, "#63d29b", 1.7, cols);
+  vline(c, M, YF[m0], "rgba(111,182,255,0.9)", [3, 3], 1.2);
+  if (r.alarm >= 0) { vline(c, M, YF[r.alarm], "#e9b64b", [], 2); c.fillStyle = "#e9b64b"; c.font = "12px 'Inter',sans-serif"; c.textAlign = "left"; c.fillText("alarm", M.X(YF[r.alarm]) + 5, M.y + 14); }
+  $("m-msg").innerHTML = r.alarm >= 0 ? `Alarm on <b style="color:var(--amber)">${DATES[r.alarm]}</b>: ${BF.run} values in a row below the band.` + (BF.site === "sierra_drought" || BF.site === "shenandoah" ? " Is this a real disturbance, or snow? Try asking for more consecutive values." : "") : "No alarm: the new values stay within the band.";
+}
+
+// ---------- ROUND 1 ----------
+const R1Q = [
+  { q: "In some winters, Shenandoah's NDVI drops to about 0.1 for a single 16-day composite. In a robust STL decomposition, where does that drop end up?", opts: ["In the trend", "In the season", "In the remainder", "It is split evenly among all three"], a: 2, why: "A one-off dip is not part of the slow trend or the repeating cycle, so it belongs in the remainder. The robust option makes sure it stays there instead of dragging the trend and season down. Compare robust on and off on the Decompose tab." },
+  { q: "Before 2013, the Rim Fire pixel has high NDVI and almost no seasonal cycle. After the fire, a clear yearly cycle appears. Why?", opts: ["MODIS changed its algorithm in 2013", "Evergreen conifers were replaced by shrubs and grasses that green up and dry out every year", "Snow cover increased after the fire", "Burned areas reflect more red light in summer"], a: 1, why: "Conifers keep their needles all year, so NDVI barely changes with season. The shrubs and grasses that regrow after fire are green in spring and dry by late summer. BFAST records this as a change in the season component, not just the trend." },
+  { q: "The model Y = T + S + e is additive: the seasonal swing has the same size no matter the trend level. When would a multiplicative model (Y = T × S × e) fit better?", opts: ["When the seasonal swing grows or shrinks along with the overall level", "When the data have clouds", "When the series is shorter than one year", "Never, for NDVI"], a: 0, why: "If a vegetation gets greener overall and its seasonal swing grows in proportion, the season scales with the level, and that is multiplicative. Taking the log of the series turns it back into an additive problem." },
+  { q: "On the Decompose tab, you raise STL's seasonal window from 7 to 51 years. What happens to the seasonal component?", opts: ["It becomes noisier", "It becomes nearly the same every year", "It disappears", "It moves into the trend"], a: 1, why: "A long seasonal window averages each calendar slot over many years, so the season is forced to be almost fixed. The classical moving-average method is the extreme case: an identical season every year." },
+  { q: "Why does BFAST require every segment between breaks to be at least h long (here about 4 years)?", opts: ["To make the code run faster", "So each segment has enough data to estimate its own trend and season, and a single outlier can't become a 'break'", "Because MODIS only started in 2000", "Because BIC does not work with short segments"], a: 1, why: "Each segment gets its own intercept and slope (and seasonal terms). With too few points those estimates are unstable, and one cloudy composite could look like a break. Try h = 0.08 on the BFAST tab and watch for spurious breaks." },
+];
+let r1i = 0, r1done = false;
+function startR1() { if (r1done) return; r1i = 0; renderR1(); }
+function renderR1() { const q = R1Q[r1i]; $("r1-box").innerHTML = `<div class="q">${r1i + 1}/5 · ${q.q}</div>` + q.opts.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join("") + `<div class="fb" id="r1-fb"></div>`;
+  document.querySelectorAll("#r1-box .opt").forEach(b => b.onclick = () => ansR1(+b.dataset.k)); }
+function ansR1(k) { const q = R1Q[r1i], ok = k === q.a; if (ok) setScore(SCORE + 20);
+  $("r1-fb").innerHTML = (ok ? '<span class="ok">+20 correct.</span> ' : '<span class="no">Not quite.</span> ') + q.why;
+  document.querySelectorAll("#r1-box .opt").forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add("right"); else if (j === k) b.classList.add("wrong"); });
+  const nx = document.createElement("button"); nx.className = "act"; nx.style.marginTop = "10px"; nx.textContent = r1i < 4 ? "Next question" : "Finish round"; $("r1-box").appendChild(nx);
+  nx.onclick = () => { r1i++; if (r1i < 5) renderR1(); else { r1done = true; $("r1-box").innerHTML = '<div class="q">Round done. Every decomposition decides where each wiggle goes. Trend, season, and remainder are choices made by a model, not facts in the data.</div>'; } }; }
+
+// ---------- ROUND 2: spring green-up ----------
+const R2Y = [2015, 2010, 2020], R2PTS = [34, 33, 33];
+let r2i = 0, r2done = false, r2g = null, r2sub = false;
+function startR2() { if (r2done) return; r2i = 0; renderR2(); }
+function r2pts(err, max) { return Math.round(max * Math.max(0, Math.min(1, (30 - err) / (30 - 7)))); }
+function renderR2() {
+  const yr = R2Y[r2i]; r2g = null; r2sub = false;
+  $("r2-box").innerHTML = `<p class="hint">Click on the plot where spring green-up is happening fastest, roughly halfway between winter and summer NDVI. That day is the start of season (SOS). Full points within 7 days of the fitted value, none beyond 30 days.</p>
+    <div class="q">${r2i + 1}/3 · Shenandoah, ${yr}</div><canvas class="plot" id="cv-r2" width="900" height="320" style="cursor:crosshair"></canvas>
+    <div class="btnrow" style="margin-top:10px"><button class="act" id="r2-sub" disabled>Submit</button><span class="small" id="r2-pick" style="align-self:center">No day picked yet.</span></div><div class="fb" id="r2-fb"></div>`;
+  drawR2(); $("cv-r2").onclick = e => { if (r2sub) return; const cv = $("cv-r2"), rc = cv.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * +cv.dataset.w;
+    const d = (x - 48) / (+cv.dataset.w - 60) * 366; if (d < 1 || d > 366) return; r2g = d; $("r2-sub").disabled = false; $("r2-pick").textContent = `Your pick: DOY ${Math.round(d)} (${doyToDate(d)})`; drawR2(); };
+  $("r2-sub").onclick = () => { r2sub = true; const f = PH.fits[R2Y[r2i]] || (PH.fits[R2Y[r2i]] = fitYear(R2Y[r2i], true)), err = Math.abs(r2g - f.sos), pts = r2pts(err, R2PTS[r2i]); setScore(SCORE + pts);
+    $("r2-fb").innerHTML = `Fitted SOS: <b style="color:var(--ink)">DOY ${Math.round(f.sos)} (${doyToDate(f.sos)})</b>. You were ${Math.round(err)} days off. <span class="ok">+${pts}</span>`; $("r2-sub").disabled = true; drawR2(f);
+    const nx = document.createElement("button"); nx.className = "act"; nx.style.marginTop = "10px"; nx.textContent = r2i < 2 ? "Next year" : "Finish round"; $("r2-box").appendChild(nx);
+    nx.onclick = () => { r2i++; if (r2i < 3) renderR2(); else { r2done = true; const s = R2Y.map(y => PH.fits[y].sos);
+      $("r2-box").innerHTML = `<div class="q">Round done. Same forest, three springs: ${R2Y.map((y, i) => `${y} → ${doyToDate(s[i])}`).join(", ")}. Green-up at this pixel moved by about ${Math.round(Math.max(...s) - Math.min(...s))} days between an early and a late year. See the full 25-year record on the Phenology tab, and compare it with spring temperatures from a nearby weather station.</div>`; } }; };
+}
+function drawR2(f) {
+  const yr = R2Y[r2i], ii = yearIdx(yr), y = SER.shenandoah, c = ctxOf($("cv-r2"));
+  const M = panel(c, 48, 10, c.W - 60, c.H - 36, 0, 1, null, { xr: [0, 366], xstep: 30.5, xlabels: true, fmt: v => MONTHS[Math.round(v / 30.5)] || "", yt: [0, 0.25, 0.5, 0.75, 1] });
+  if (f) { const t = [], v = []; for (let d = 1; d <= 366; d += 2) { t.push(d); v.push(TS.dlog(f.p, d)); } line(c, M, t, v, "rgba(255,255,255,0.8)", 1.8); vline(c, M, f.sos, "#63d29b", [], 2); }
+  ii.forEach(i => { c.fillStyle = "#63d29b"; c.beginPath(); c.arc(M.X(DATA.doy[i]), M.Y(y[i]), 4, 0, 7); c.fill(); });
+  if (r2g) vline(c, M, r2g, "#e9b64b", [5, 3], 2);
+}
+
+// ---------- ROUND 3: date the break ----------
+function synthGradual() { // season from Shenandoah's harmonic fit; slow decline 2009-2015
+  const h = TS.harmonicFit(SER.shenandoah, P, 3), r = rng(707), y = [];
+  for (let i = 0; i < N; i++) { const t = YF[i]; let v = 0.66 + h.season[i] - 0.2 * Math.min(1, Math.max(0, (t - 2009) / 6)) + 0.025 * gauss(r); if (r() < 0.05) v -= 0.2 + 0.3 * r(); y.push(v); }
+  return y;
+}
+const TYPES = ["Abrupt drop", "Gradual decline", "Change in seasonal pattern only", "No break"];
+let R3I = null;
+function r3items() { return [
+  { label: "Pixel A", y: SER.rim_fire, type: 0, date: 2013.63, note: "The 2013 Rim Fire (it started on 17 August). BFAST places the trend break right at the late-August composite, with a jump of about −0.45 NDVI." },
+  { label: "Pixel B (synthetic)", y: synthGradual(), type: 1, date: 2009.0, note: "This pixel was built to decline slowly from January 2009 to 2015, like forest thinning under drought or pests. Gradual change has no single date, and BFAST's piecewise-linear trend captures it as a change in slope. Detection systems notice it years later than an abrupt drop." },
+  { label: "Pixel C", y: SER.shenandoah, type: 3, date: null, note: "Shenandoah: 26 years of the same cycle. The winter dips are snow, not disturbance. The OLS-CUSUM test never leaves its boundary, so BFAST reports no trend break." },
+  { label: "Pixel D", y: SER.rondonia, type: 0, date: 2005.35, note: "Rondônia: forest cleared for pasture in 2005. BFAST finds the trend break at the start of 2005 and a change in the seasonal pattern in 2006, as the pasture's dry-season dip replaces the flat forest signal." },
+]; }
+let r3i = 0, r3done = false, r3date = null, r3type = -1, r3sub = false;
+function startR3() { if (r3done) return; R3I = r3items(); r3i = 0; renderR3(); }
+function renderR3() {
+  const it = R3I[r3i]; r3date = null; r3type = -1; r3sub = false;
+  $("r3-box").innerHTML = `<p class="hint">For each pixel, pick what kind of change you see and click on the plot to mark when it starts. Type: 10 pts. Date: 15 pts, full within 9 months and none beyond 2.5 years. If you pick “No break”, no date is needed.</p>
+    <div class="q">${r3i + 1}/4 · ${it.label}</div><canvas class="plot" id="cv-r3" width="900" height="300" style="cursor:crosshair"></canvas>
+    <div class="typebtns">${TYPES.map((t, k) => `<button class="modebtn" data-ty="${k}">${t}</button>`).join("")}</div>
+    <div class="btnrow"><button class="act" id="r3-sub" disabled>Submit</button><span class="small" id="r3-pick" style="align-self:center">Pick a type and click a date.</span></div><div class="fb" id="r3-fb"></div>`;
+  document.querySelectorAll("[data-ty]").forEach(b => b.onclick = () => { if (r3sub) return; r3type = +b.dataset.ty; document.querySelectorAll("[data-ty]").forEach(x => x.classList.toggle("on", x === b)); r3ready(); });
+  $("cv-r3").onclick = e => { if (r3sub) return; const cv = $("cv-r3"), rc = cv.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * +cv.dataset.w, v = X0 + (x - 48) / (+cv.dataset.w - 60) * (X1 - X0); if (v < X0 || v > X1) return; r3date = v; r3ready(); drawR3(); };
+  $("r3-sub").onclick = submitR3; drawR3();
+}
+function r3ready() { const ok = r3type === 3 || (r3type >= 0 && r3date !== null); $("r3-sub").disabled = !ok; $("r3-pick").textContent = (r3type >= 0 ? TYPES[r3type] : "no type") + (r3type !== 3 ? (r3date ? `, starting ${yfToLabel(r3date)}` : ", no date yet") : ""); }
+function submitR3() {
+  r3sub = true; const it = R3I[r3i]; let pts = 0, msg = "";
+  if (it.type === 3) { pts = r3type === 3 ? 25 : 0; msg = r3type === 3 ? "Correct: no break." : "There is no break in this pixel."; }
+  else { const tp = r3type === it.type ? 10 : 0; let dp = 0; if (r3type !== 3 && r3date !== null) { const err = Math.abs(r3date - it.date); dp = Math.round(15 * Math.max(0, Math.min(1, (2.5 - err) / (2.5 - 0.75)))); msg = `Your date was ${Math.abs(r3date - it.date).toFixed(1)} years from ${yfToLabel(it.date)}. `; }
+    pts = tp + dp; msg += `Type: ${tp ? "correct" : "the answer is " + TYPES[it.type].toLowerCase()} (+${tp}). Date: +${dp}.`; }
+  setScore(SCORE + pts); $("r3-fb").innerHTML = `<span class="ok">+${pts}</span> ${msg}<br>${it.note}`; $("r3-sub").disabled = true; drawR3(true);
+  const nx = document.createElement("button"); nx.className = "act"; nx.style.marginTop = "10px"; nx.textContent = r3i < 3 ? "Next pixel" : "Finish round"; $("r3-box").appendChild(nx);
+  nx.onclick = () => { r3i++; if (r3i < 4) renderR3(); else { r3done = true; $("r3-box").innerHTML = '<div class="q">Round done. Abrupt drops are easy to date; slow declines are not, and snow or cloud can fake a break for a single composite. That is why BFAST never trusts a single point: it fits whole segments and uses a statistical test to ask whether a break is really there.</div>'; } };
+}
+function drawR3(reveal) {
+  const it = R3I[r3i], c = ctxOf($("cv-r3")), M = panel(c, 48, 10, c.W - 60, c.H - 36, 0, 1.05, null, { yt: [0, 0.5, 1], xlabels: true });
+  if (reveal && it.date) vline(c, M, it.date, "#63d29b", [], 2);
+  line(c, M, YF, it.y, "rgba(99,210,155,0.35)", 1); dots(c, M, YF, it.y, "#63d29b", 1.6);
+  if (r3date !== null && r3type !== 3) vline(c, M, r3date, "#e9b64b", [5, 3], 2);
+}
+
+// ---------- tabs & init ----------
+function showTab(t) {
+  document.querySelectorAll(".tab").forEach(e => e.classList.toggle("on", e.dataset.t === t));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("show", v.id === "view-" + t));
+  if (t === "sites") renderSites(); if (t === "build") renderBuild(); if (t === "dec") renderDec();
+  if (t === "phen") { syncPhen(); setTimeout(drawSOS, 0); } if (t === "bfast") { if (!BF.res) runBfast(); else drawBfast(); runMonitor(); }
+  if (t === "r1") startR1(); if (t === "r2") startR2(); if (t === "r3") startR3();
+}
+function siteSelect(id, v, onch) { const s = $(id); s.innerHTML = SITE_KEYS.map(k => `<option value="${k}"${k === v ? " selected" : ""}>${SITES[k].short}</option>`).join(""); s.onchange = () => onch(s.value); }
+window.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.t));
+  document.querySelectorAll(".scr-chk").forEach(e => e.onchange = () => setScreen(e.target.checked));
+  renderSites(); buildSliders(); $("b-reseed").onclick = () => { B.seed++; renderBuild(); };
+  siteSelect("d-site", DEC.site, v => { DEC.site = v; renderDec(); });
+  document.querySelectorAll("[data-dm]").forEach(b => b.onclick = () => { DEC.method = b.dataset.dm; document.querySelectorAll("[data-dm]").forEach(x => x.classList.toggle("on", x === b)); renderDecParams(); renderDec(); });
+  renderDecParams();
+  renderPhenSliders(); PH.p = Array.from(fitYear(PH.year, true).p); PH.w = fitYear(PH.year, true).w;
+  $("p-year").oninput = e => { PH.year = +e.target.value; $("p-year-v").textContent = PH.year; doFit(); drawSOS(); };
+  $("p-fit").onclick = doFit; $("p-robust").onchange = doFit;
+  siteSelect("f-site", BF.site, v => { BF.site = v; runBfast(); runMonitor(); });
+  [["f-h", "h", v => (+v).toFixed(2)], ["f-mb", "mb", v => v], ["f-k", "K", v => v]].forEach(([id, k, f]) => $(id).oninput = e => { BF[k] = +e.target.value; $(id + "-v").textContent = f(e.target.value); if (k === "h") hminText(); });
+  $("f-run").onclick = runBfast; hminText();
+  [["m-h0", "h0", v => v], ["m-m0", "m0", v => v], ["m-z", "z", v => (+v).toFixed(1)], ["m-run", "run", v => v]].forEach(([id, k, f]) => $(id).oninput = e => { BF[k] = +e.target.value; $(id + "-v").textContent = f(e.target.value); runMonitor(); });
+});
+</script>
+</body>
+</html>
