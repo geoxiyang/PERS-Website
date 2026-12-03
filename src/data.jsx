@@ -579,11 +579,26 @@ const RESOURCES = [
 
 const COURSES = [
   {
-    code: "EVSC",
+    code: "EVSC 4015/7015",
     title: "Advanced Remote Sensing",
     cadence: "University of Virginia · 2017–present",
     blurb:
-      "Graduate-level course covering modern remote sensing approaches for environmental science, including solar-induced fluorescence, imaging spectroscopy, lidar, thermal remote sensing, and data assimilation techniques.",
+      "Graduate-level course covering modern remote sensing approaches for environmental science and critical assessment of remote sensing literatures.",
+  },
+  {
+    code: "EVSC 5220",
+    title: "Terrestrial Ecology",
+    cadence: "University of Virginia",
+    blurb: "Understanding the terrestrial ecosystems from leaves to the globe.",
+  },
+  {
+    code: "FluxCourse",
+    title: "FluxCourse — Terrestrial Laser Scanning",
+    cadence: "Interactive sessions",
+    blurb:
+      "Hands-on, in-browser tools for exploring terrestrial laser scanning: beam footprints, lidar technologies, NEON canopy height transects, scan design, and TLS registration.",
+    href: "https://geoxiyang.github.io/FluxCourse_TeachingMaterial/",
+    linkLabel: "Visit course site →",
   },
 ];
 

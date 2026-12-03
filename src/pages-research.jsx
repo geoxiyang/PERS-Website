@@ -123,31 +123,9 @@ function TeachingPage() {
     <div>
       <PageHeader
         eyebrow="Teaching"
-        title="Courses for ecologists, geographers, and computational scientists."
+        title="Courses in Ecology and Remote Sensing"
         desc="We teach undergraduate and graduate courses that bridge environmental science with remote sensing and quantitative methods."
       />
-      <section className="block">
-        <div className="wrap" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          {COURSES.map((c) => (
-            <article key={c.code} className="card hover" style={{
-              display: "grid", gridTemplateColumns: "auto 1fr", gap: "2rem", alignItems: "start",
-            }}>
-              <div style={{ minWidth: 140 }}>
-                <div className="mono" style={{ fontSize: 13, color: "var(--forest)", fontWeight: 500 }}>
-                  {c.code}
-                </div>
-                <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", letterSpacing: "0.08em", textTransform: "uppercase", marginTop: "0.4rem" }}>
-                  {c.cadence}
-                </div>
-              </div>
-              <div>
-                <h3 className="h3">{c.title}</h3>
-                <p style={{ marginTop: "0.6rem", color: "var(--ink-2)", lineHeight: 1.6 }}>{c.blurb}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
       <section className="block" id="evsc4010">
         <div className="wrap">
           <div className="labs-head">
@@ -184,6 +162,34 @@ function TeachingPage() {
               );
             })}
           </div>
+        </div>
+      </section>
+      <section className="block">
+        <div className="wrap" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+          {COURSES.map((c) => (
+            <article key={c.code} className="card hover" style={{
+              display: "grid", gridTemplateColumns: "minmax(140px, 200px) 1fr", gap: "2rem", alignItems: "start",
+            }}>
+              <div style={{ minWidth: 140 }}>
+                <div className="mono" style={{ fontSize: 13, color: "var(--forest)", fontWeight: 500 }}>
+                  {c.code}
+                </div>
+                <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", letterSpacing: "0.08em", textTransform: "uppercase", marginTop: "0.4rem" }}>
+                  {c.cadence}
+                </div>
+              </div>
+              <div>
+                <h3 className="h3">{c.title}</h3>
+                <p style={{ marginTop: "0.6rem", color: "var(--ink-2)", lineHeight: 1.6 }}>{c.blurb}</p>
+                {c.href && (
+                  <a className="mono" href={c.href} target="_blank" rel="noopener"
+                    style={{ display: "inline-block", marginTop: "0.8rem", fontSize: 13, color: "var(--forest)", fontWeight: 500 }}>
+                    {c.linkLabel || "Open →"}
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       </section>
     </div>
