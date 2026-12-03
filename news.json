@@ -1,5 +1,14 @@
 [
   {
+    "id": "n-2026-holiday-card",
+    "date": "2026-12-03",
+    "category": "Lab life",
+    "title": "Happy holiday season from the PERS lab!",
+    "excerpt": "Jessee Steele converted our FLIR thermal selfie into a holiday card! Card credit: Jessee Steele.",
+    "palette": "clay",
+    "image": "uploads/holiday_card_2026.webp"
+  },
+  {
     "id": "n-2026-gcc-elsie-henry",
     "date": "2026-11-08",
     "category": "Conference",
